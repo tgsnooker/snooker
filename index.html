@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เส้นทางสู่โค้ชสนุกเกอร์ 5 ปี | 5-Year Snooker Coach Roadmap</title>
+    <!-- Google Fonts: Prompt & Sarabun for clean Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        baize: {
+                            950: '#04120c',
+                            900: '#071f15',
+                            800: '#0c2e20',
+                            700: '#13422f',
+                            600: '#1b5940',
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #04120c;
+            color: #f3f4f6;
+            font-family: 'Prompt', sans-serif;
+            background-image: radial-gradient(circle at top right, #0c2e20 0%, #04120c 55%);
+        }
+        /* Custom Checkbox Styling */
+        .snooker-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.35rem;
+            height: 1.35rem;
+            border: 2px solid #2d6a4f;
+            border-radius: 0.45rem;
+            background-color: #071f15;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .snooker-checkbox:hover {
+            border-color: #eab308;
+        }
+        .snooker-checkbox:checked {
+            background-color: #eab308;
+            border-color: #eab308;
+        }
+        .snooker-checkbox:checked::after {
+            content: '✓';
+            color: #04120c;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+        /* Smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #04120c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #13422f;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #eab308;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-baize-900 border border-gold-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 id="confirm-title" class="text-lg font-semibold text-gold-400 mb-2">ยืนยันการดำเนินการ</h3>
+            <p id="confirm-message" class="text-sm text-gray-300 font-body mb-6">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl bg-baize-800 hover:bg-baize-700 text-gray-300 text-sm transition">ยกเลิก</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-baize-950 font-semibold text-sm transition">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Schedule Editor Modal -->
+    <div id="edit-day-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-baize-900 border border-gold-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-emerald-800/60 flex items-center justify-between gap-3">
+                <div>
+                    <h3 id="edit-day-modal-title" class="text-base sm:text-lg font-bold text-gold-400">✏️ แก้ไขตารางซ้อม</h3>
+                    <p id="edit-day-modal-period" class="text-xs text-emerald-300 font-body mt-0.5">ปรับหัวข้อ เวลา และจำนวนรายการฝึกซ้อมได้อิสระ</p>
+                </div>
+                <button type="button" onclick="closeEditDayModal()" class="w-8 h-8 rounded-xl bg-baize-950 hover:bg-baize-800 text-gray-400 hover:text-white text-sm transition">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-sm flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-day-title" class="block text-xs text-gray-300 mb-1">หัวข้อหลักของวัน</label>
+                        <input type="text" id="edit-day-title" class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label for="edit-day-subtitle" class="block text-xs text-gray-300 mb-1">คำอธิบายย่อย</label>
+                        <input type="text" id="edit-day-subtitle" class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-body focus:outline-none focus:border-gold-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="edit-day-focus" class="block text-xs text-gray-300 mb-1">โฟกัสประจำวัน</label>
+                    <input type="text" id="edit-day-focus" class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-gold-200 font-body focus:outline-none focus:border-gold-500">
+                </div>
+
+                <div class="pt-2 border-t border-emerald-800/50 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-semibold text-emerald-300">รายการฝึกซ้อมย่อย</span>
+                            <span id="edit-day-summary" class="ml-2 text-[11px] text-gold-400 font-medium"></span>
+                        </div>
+                        <button type="button" onclick="addEditDayTaskRow()" class="px-3 py-1.5 rounded-xl bg-emerald-900/90 hover:bg-emerald-800 text-gold-400 border border-gold-500/30 text-xs font-semibold transition">
+                            + เพิ่มรายการฝึกซ้อม
+                        </button>
+                    </div>
+
+                    <div id="edit-day-tasks-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="px-5 py-4 border-t border-emerald-800/60 bg-baize-950/50 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+                <button type="button" id="edit-day-reset-btn" onclick="resetCurrentEditingDay()" class="px-3.5 py-2 rounded-xl bg-baize-950 hover:bg-red-950/70 text-gray-300 hover:text-red-200 border border-emerald-800/60 text-xs transition">
+                    คืนค่าเริ่มต้น
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="closeEditDayModal()" class="px-4 py-2 rounded-xl bg-baize-800 hover:bg-baize-700 text-gray-300 text-xs sm:text-sm transition">ยกเลิก</button>
+                    <button type="button" onclick="saveEditDayModal()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-baize-950 font-bold text-xs sm:text-sm transition shadow-lg">
+                        ✓ บันทึกการแก้ไข
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Dashboard -->
+    <header class="border-b border-emerald-800/60 bg-baize-900/90 backdrop-blur-md sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Title & Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 flex-shrink-0">
+                        <svg class="w-6 h-6 text-baize-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="15" cy="9" r="5" fill="currentColor" fill-opacity="0.25"/>
+                            <circle cx="15" cy="9" r="5"/>
+                            <line x1="3" y1="21" x2="11" y2="13" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">เส้นทางสู่โค้ชสนุกเกอร์ 5 ปี</h1>
+                            <span id="skill-level-badge" class="px-2 py-0.5 text-[11px] font-medium bg-gold-500/20 text-gold-400 border border-gold-500/30 rounded-full">ระดับ: มือใหม่เริ่มต้น</span>
+                        </div>
+                        <p class="text-xs text-emerald-300/80 font-body">แผนซ้อม 4 วัน/สัปดาห์ • ปรับตามระดับฝีมือ • กราฟเบรก &amp; ความแม่นยำ</p>
+                    </div>
+                </div>
+
+                <!-- Selectors & Streak -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- Skill Level Selector -->
+                    <div class="flex items-center bg-baize-950/90 border border-gold-500/40 rounded-xl px-3 py-1.5">
+                        <label for="skill-level-select" class="text-xs text-gold-300 mr-2">ระดับฝีมือ:</label>
+                        <select id="skill-level-select" class="bg-transparent text-gold-400 font-semibold text-sm focus:outline-none cursor-pointer">
+                            <option value="beginner" class="bg-baize-900">มือใหม่เริ่มต้น</option>
+                            <option value="improver" class="bg-baize-900">พื้นฐาน / เคยแทงมาบ้าง</option>
+                            <option value="intermediate" class="bg-baize-900">ระดับกลาง / เล่นประจำ</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center bg-baize-950/90 border border-emerald-700/60 rounded-xl px-3 py-1.5">
+                        <label for="year-select" class="text-xs text-emerald-300 mr-2">ปีที่:</label>
+                        <select id="year-select" class="bg-transparent text-white font-semibold text-sm focus:outline-none cursor-pointer">
+                            <option value="1" class="bg-baize-900">ปีที่ 1</option>
+                            <option value="2" class="bg-baize-900">ปีที่ 2</option>
+                            <option value="3" class="bg-baize-900">ปีที่ 3</option>
+                            <option value="4" class="bg-baize-900">ปีที่ 4</option>
+                            <option value="5" class="bg-baize-900">ปีที่ 5</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center bg-baize-950/90 border border-emerald-700/60 rounded-xl px-3 py-1.5">
+                        <label for="month-select" class="text-xs text-emerald-300 mr-2">เดือน:</label>
+                        <select id="month-select" class="bg-transparent text-white font-medium text-sm focus:outline-none cursor-pointer"></select>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-emerald-950/90 border border-gold-500/30 rounded-xl px-3 py-1.5">
+                        <span class="text-xs text-gray-300">สัปดาห์นี้:</span>
+                        <span id="weekly-day-counter" class="text-sm font-bold text-gold-400">0/4 วัน</span>
+                        <span class="text-xs text-emerald-400 border-l border-emerald-800 pl-2" title="จำนวนสัปดาห์ที่บันทึกสำเร็จ">สะสม <strong id="completed-weeks-count" class="text-white">0</strong> สัปดาห์</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall 5-Year Progress Bar -->
+            <div class="mt-4 pt-3 border-t border-emerald-800/40">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="text-emerald-200 font-medium">ความคืบหน้าภาพรวม 5 ปี (เช็คพอยท์รายปี + แผนรายเดือน)</span>
+                    <span id="overall-progress-text" class="text-gold-400 font-bold">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-baize-950 rounded-full overflow-hidden border border-emerald-800/60">
+                    <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-gold-500 to-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        
+        <!-- Golden Rules Banner -->
+        <div class="mb-6 bg-gradient-to-r from-baize-900 via-baize-800 to-baize-900 border border-gold-500/25 rounded-2xl p-4 shadow-md">
+            <div class="flex items-center justify-between cursor-pointer" onclick="toggleRules()">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse"></span>
+                    <h2 class="text-sm font-semibold text-gold-400">กฎเหล็ก 3 ข้อตลอดเส้นทาง 5 ปีสู่การเป็นโค้ช</h2>
+                </div>
+                <span id="rules-toggle-icon" class="text-xs text-emerald-300 hover:text-white">ซ่อน ▲</span>
+            </div>
+            <div id="rules-content" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3 pt-3 border-t border-emerald-800/50 text-xs text-gray-200 font-body">
+                <div class="bg-baize-950/60 p-3 rounded-xl border border-emerald-800/40">
+                    <strong class="text-gold-400 block mb-1">1. ซ้อมแบบมีเป้าหมาย ไม่ใช่แค่แทงเอาสนุก</strong>
+                    ทุกเซสชัน 1 ชั่วโมงต้องมีโจทย์ชัดเจนว่าวันนี้มาแก้กลไกหรือทักษะเรื่องอะไร
+                </div>
+                <div class="bg-baize-950/60 p-3 rounded-xl border border-emerald-800/40">
+                    <strong class="text-gold-400 block mb-1">2. สอนให้เข้าใจง่ายกว่าการโชว์เหนือ</strong>
+                    ผู้เรียนไม่ได้ต้องการเห็นโค้ชแทงลูกมหัศจรรย์ แต่ต้องการวิธีที่ทำซ้ำได้จริง
+                </div>
+                <div class="bg-baize-950/60 p-3 rounded-xl border border-emerald-800/40">
+                    <strong class="text-gold-400 block mb-1">3. ยืดหยุ่นตามเวลาจริง (4 วัน/สัปดาห์)</strong>
+                    หากงานรัดตัวให้ลดความหนักลงแต่รักษาความสม่ำเสมอ ดีกว่าหายไปนานแล้วเริ่มใหม่
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex overflow-x-auto md:flex-wrap gap-2 pb-2 mb-6 border-b border-emerald-800/60 no-scrollbar">
+            <button onclick="switchTab('weekly')" id="tab-btn-weekly" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-gold-500 text-baize-950 shadow-md">
+                <span>🎯</span> เช็คลิสต์ซ้อม 4 วัน/สัปดาห์
+            </button>
+            <button onclick="switchTab('monthly')" id="tab-btn-monthly" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 bg-baize-900 text-gray-300 hover:bg-baize-800 border border-emerald-800/50">
+                <span>📅</span> แผนรายเดือน (12 เดือน)
+            </button>
+            <button onclick="switchTab('yearly')" id="tab-btn-yearly" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 bg-baize-900 text-gray-300 hover:bg-baize-800 border border-emerald-800/50">
+                <span>🏆</span> เช็คพอยท์รายปี (ปีที่ 1–5)
+            </button>
+            <button onclick="switchTab('logbook')" id="tab-btn-logbook" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 bg-baize-900 text-gray-300 hover:bg-baize-800 border border-emerald-800/50">
+                <span>📓</span> สมุดบันทึกการซ้อม (Logbook)
+            </button>
+            <button onclick="switchTab('gemini')" id="tab-btn-gemini" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 bg-baize-900 text-gray-300 hover:bg-baize-800 border border-emerald-800/50">
+                <span>✨</span> ถาม-ตอบกับ Gemini
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: WEEKLY CHECKLIST ==================== -->
+        <section id="tab-weekly" class="tab-section space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-baize-900/80 border border-emerald-800/60 p-4 rounded-2xl">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
+                        <span id="weekly-program-title">โปรแกรมฝึก 4 วันต่อสัปดาห์ (วันละ 60 นาที)</span>
+                        <span id="weekly-year-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-800 text-emerald-200 font-normal">ปีที่ 1 • เดือนที่ 1</span>
+                    </h2>
+                    <p class="text-xs text-gray-300 font-body mt-1">มาตรฐานคือ 4 วัน/สัปดาห์ (เว้นวันพักคั่นกลาง) หรือเลือกเพิ่มวันซ้อมเสริมเป็น 5, 6, 7 วันในสัปดาห์ที่มีเวลา</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex items-center gap-1 bg-baize-950/90 border border-emerald-800/70 rounded-xl p-1">
+                        <span class="text-[11px] text-emerald-300 px-2">จำนวนวัน:</span>
+                        <button type="button" onclick="setWeeklyTargetDays(4)" id="days-btn-4" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-gold-500 text-baize-950">4</button>
+                        <button type="button" onclick="setWeeklyTargetDays(5)" id="days-btn-5" class="px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-300 hover:bg-baize-800">5</button>
+                        <button type="button" onclick="setWeeklyTargetDays(6)" id="days-btn-6" class="px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-300 hover:bg-baize-800">6</button>
+                        <button type="button" onclick="setWeeklyTargetDays(7)" id="days-btn-7" class="px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-300 hover:bg-baize-800">7</button>
+                    </div>
+                    <button onclick="completeAndResetWeek()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-baize-950 font-semibold text-xs sm:text-sm shadow-lg shadow-amber-500/10 transition flex items-center gap-1.5">
+                        <span>✓</span> ปิดสัปดาห์ &amp; บันทึกสถิติ
+                    </button>
+                </div>
+            </div>
+
+            <div id="weekly-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+
+            <div class="bg-baize-900/60 border border-emerald-800/50 rounded-2xl p-5">
+                <h3 class="text-sm font-semibold text-gold-400 mb-3">ประวัติสัปดาห์ที่ฝึกครบแล้ว (Completed Weeks Archive)</h3>
+                <div id="week-history-list" class="space-y-2 text-xs text-gray-300 font-body">
+                    <p class="text-gray-500 italic">ยังไม่มีประวัติการปิดสัปดาห์ กดปุ่ม "ปิดสัปดาห์ &amp; บันทึกสถิติ" เมื่อซ้อมครบตามเป้าหมาย</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: MONTHLY ROADMAP ==================== -->
+        <section id="tab-monthly" class="tab-section hidden space-y-6">
+            <div class="bg-baize-900/90 border border-emerald-800/60 p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span id="monthly-year-tag" class="text-xs font-semibold uppercase tracking-wider text-gold-400">แผนปฏิบัติการรายเดือน • ปีที่ 1</span>
+                    <h2 id="monthly-year-title" class="text-lg sm:text-xl font-bold text-white mt-0.5">วางรากฐานกลไกและสร้างวินัยการซ้อม</h2>
+                    <p id="monthly-year-desc" class="text-xs sm:text-sm text-gray-300 font-body mt-1">เป้าหมาย: ไม่ให้ติดนิสัยเสียตั้งแต่ต้น สร้างความสม่ำเสมอ 4 วัน/สัปดาห์ และเริ่มบันทึกข้อมูลการซ้อม</p>
+                </div>
+                <div class="flex items-center gap-3 bg-baize-950 px-4 py-3 rounded-xl border border-emerald-800/60 flex-shrink-0">
+                    <div>
+                        <div class="text-[11px] text-gray-400">ความคืบหน้าของปีนี้</div>
+                        <div id="selected-year-monthly-progress" class="text-lg font-bold text-gold-400">0 / 48 รายการ (0%)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="monthly-grid-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: 5-YEAR MASTER CHECKPOINTS ==================== -->
+        <section id="tab-yearly" class="tab-section hidden space-y-6">
+            <div class="bg-baize-900/90 border border-emerald-800/60 p-5 rounded-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="yearly-checkpoints-heading" class="text-lg sm:text-xl font-bold text-white">เช็คพอยท์หลัก 5 ปี (Master Checkpoints)</h2>
+                    <span id="yearly-level-note" class="text-xs px-3 py-1 rounded-full bg-baize-950 border border-gold-500/30 text-gold-300">ปรับตามระดับ: มือใหม่เริ่มต้น</span>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-300 font-body mt-1">วัดระดับความพร้อมทั้ง 2 แกนหลักควบคู่กัน: <span class="text-emerald-400 font-medium">แกนที่ 1 ฝีมือและการลงสนามจริง</span> และ <span class="text-gold-400 font-medium">แกนที่ 2 ระบบการสอนและตัวตน</span></p>
+            </div>
+
+            <div id="yearly-checkpoints-container" class="space-y-6"></div>
+        </section>
+
+        <!-- ==================== TAB 4: PRACTICE LOGBOOK ==================== -->
+        <section id="tab-logbook" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-baize-900/90 border border-emerald-800/60 p-5 rounded-2xl h-fit">
+                    <h2 class="text-base font-bold text-gold-400 mb-4 flex items-center gap-2">
+                        <span>✍️</span> บันทึกผลการซ้อมใหม่
+                    </h2>
+                    <form id="logbook-form" class="space-y-3.5 text-sm">
+                        <div>
+                            <label class="block text-xs text-gray-300 mb-1">วันที่ซ้อม</label>
+                            <input type="date" id="log-date" required class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">ปีที่ / เดือนที่</label>
+                                <input type="text" id="log-period" readonly class="w-full bg-baize-950/60 border border-emerald-800/60 rounded-xl px-3 py-2 text-emerald-300 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">โปรแกรมวันที่</label>
+                                <select id="log-day-type" class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-gold-500">
+                                    <option value="วันที่ 1: กลไก &amp; ลูกตรง">วันที่ 1: กลไก &amp; ลูกตรง</option>
+                                    <option value="วันที่ 2: เหลี่ยม &amp; คุมขาว">วันที่ 2: เหลี่ยม &amp; คุมขาว</option>
+                                    <option value="วันที่ 3: เกมรับ &amp; แก้สนุ๊ก">วันที่ 3: เกมรับ &amp; แก้สนุ๊ก</option>
+                                    <option value="วันที่ 4: แข่งจริง &amp; เก็บสี">วันที่ 4: แข่งจริง &amp; เก็บสี</option>
+                                    <option value="วันที่ 5 (เสริม): เจาะจุดบอดเฉพาะทาง">วันที่ 5 (เสริม): เจาะจุดบอดเฉพาะทาง</option>
+                                    <option value="วันที่ 6 (เสริม): แรงกดดัน &amp; คุมลูกขาว">วันที่ 6 (เสริม): แรงกดดัน &amp; คุมลูกขาว</option>
+                                    <option value="วันที่ 7 (เสริม): ทบทวนเบา &amp; วางแผนโค้ช">วันที่ 7 (เสริม): ทบทวนเบา &amp; วางแผนโค้ช</option>
+                                    <option value="ซ้อมพิเศษ / ลงแข่ง">ซ้อมพิเศษ / ลงแข่ง</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">เบรกสูงสุดวันนี้ (แต้ม)</label>
+                                <input type="number" id="log-break" min="0" max="155" placeholder="เช่น 24" class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">ความแม่นยำ / สถิติ (%)</label>
+                                <input type="number" id="log-accuracy" min="0" max="100" placeholder="เช่น 75" class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-300 mb-1">จุดที่พลาดบ่อย / โน้ตสำหรับโค้ชตัวเอง</label>
+                            <textarea id="log-notes" rows="3" required placeholder="เช่น เงยหน้าเร็วตอนแทงลูกยาว, สกรูถอยยังกระตุกคิว..." class="w-full bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-white text-sm font-body focus:outline-none focus:border-gold-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-baize-950 font-bold text-sm transition shadow-lg">
+                            + บันทึกลงสมุดซ้อม
+                        </button>
+                    </form>
+
+                    <!-- Backup & Restore -->
+                    <div class="mt-6 pt-5 border-t border-emerald-800/60">
+                        <h3 class="text-xs font-semibold text-emerald-300 mb-2.5">สำรองข้อมูลทั้งหมด (JSON Backup)</h3>
+                        <div class="flex gap-2">
+                            <button onclick="exportDataJSON()" class="flex-1 py-2 px-3 rounded-xl bg-baize-800 hover:bg-baize-700 text-xs text-white border border-emerald-700/60 transition">
+                                ⬇ ส่งออกไฟล์
+                            </button>
+                            <label class="flex-1 py-2 px-3 rounded-xl bg-baize-800 hover:bg-baize-700 text-xs text-white border border-emerald-700/60 transition text-center cursor-pointer">
+                                ⬆ นำเข้าไฟล์
+                                <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDataJSON(event)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-baize-900/80 border border-emerald-800/60 p-3.5 rounded-2xl">
+                            <div class="text-[11px] text-gray-400">จำนวนเซสชันที่บันทึก</div>
+                            <div id="stat-total-logs" class="text-xl font-bold text-white mt-0.5">0 ครั้ง</div>
+                        </div>
+                        <div class="bg-baize-900/80 border border-emerald-800/60 p-3.5 rounded-2xl">
+                            <div class="text-[11px] text-gray-400">เบรกสูงสุดที่บันทึกไว้</div>
+                            <div id="stat-max-break" class="text-xl font-bold text-gold-400 mt-0.5">0 แต้ม</div>
+                        </div>
+                        <div class="bg-baize-900/80 border border-emerald-800/60 p-3.5 rounded-2xl">
+                            <div class="text-[11px] text-gray-400">ความแม่นยำเฉลี่ย</div>
+                            <div id="stat-avg-acc" class="text-xl font-bold text-emerald-400 mt-0.5">0%</div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Chart Card -->
+                    <div class="bg-baize-900/90 border border-emerald-800/60 p-5 rounded-2xl space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                    <span>📈</span> กราฟพัฒนาการเบรกสูงสุด &amp; ความแม่นยำ
+                                </h3>
+                                <p id="chart-summary-text" class="text-xs text-emerald-300/85 font-body mt-0.5">บันทึกข้อมูลอย่างน้อย 1 รายการเพื่อดูแนวโน้มสถิติ</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-gray-300">
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>เบรกสูงสุด (แต้ม)</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>ความแม่นยำ (%)</span>
+                            </div>
+                        </div>
+                        <div class="relative h-60 w-full bg-baize-950/60 rounded-xl p-3 border border-emerald-800/40">
+                            <canvas id="performance-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-baize-900/90 border border-emerald-800/60 p-4 rounded-2xl flex flex-col sm:flex-row gap-3 justify-between">
+                        <input type="text" id="log-search" oninput="renderLogbook()" placeholder="ค้นหาจากโน้ตจุดพลาด หรือโปรแกรมซ้อม..." class="flex-1 bg-baize-950 border border-emerald-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
+                        <select id="log-filter-year" onchange="renderLogbook()" class="bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none">
+                            <option value="all">ทุกปี (ปีที่ 1–5)</option>
+                            <option value="1">เฉพาะปีที่ 1</option>
+                            <option value="2">เฉพาะปีที่ 2</option>
+                            <option value="3">เฉพาะปีที่ 3</option>
+                            <option value="4">เฉพาะปีที่ 4</option>
+                            <option value="5">เฉพาะปีที่ 5</option>
+                        </select>
+                    </div>
+
+                    <div id="logbook-entries-container" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: GEMINI AI COACH Q&A ==================== -->
+        <section id="tab-gemini" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="space-y-4">
+                    <div class="bg-baize-900/90 border border-emerald-800/60 p-5 rounded-2xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-bold text-gold-400 flex items-center gap-2">
+                                <span>✨</span> ตั้งค่า Gemini AI Coach
+                            </h2>
+                            <span id="gemini-key-status" class="text-[11px] px-2.5 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700/50">ยังไม่ใส่ Key</span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="gemini-api-key" class="block text-xs text-gray-300">Gemini API Key (บันทึกในเครื่องของคุณ)</label>
+                            <div class="flex gap-2">
+                                <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="flex-1 bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-500">
+                                <button type="button" onclick="saveGeminiKey()" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-baize-950 font-semibold text-xs transition">บันทึก</button>
+                            </div>
+                            <p class="text-[11px] text-gray-400 font-body">ใช้โมเดล <code class="text-emerald-300">gemini-2.5-flash</code> เพื่อวิเคราะห์จุดอ่อนและออกแบบแบบฝึกซ้อม</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-baize-900/80 border border-emerald-800/60 p-5 rounded-2xl space-y-2.5">
+                        <h3 class="text-xs font-semibold text-emerald-300">คำถามด่วนสำหรับโค้ชสนุกเกอร์</h3>
+                        <button type="button" onclick="useQuickPrompt('ช่วยออกแบบแบบฝึกซ้อม 30 นาทีเพื่อแก้ปัญหาเงยหน้าเร็วและคิวเบี้ยวตอนแทงลูกยาว')" class="w-full text-left text-xs p-3 rounded-xl bg-baize-950 hover:bg-baize-800 border border-emerald-800/50 text-gray-200 transition">
+                            🎯 แก้ปัญหาเงยหน้าเร็ว &amp; คิวเบี้ยว
+                        </button>
+                        <button type="button" onclick="useQuickPrompt('ช่วยวางแผนซ้อมคุมลูกขาวและสร้างเบรก 20-30 แต้มสำหรับมือใหม่ก้าวขึ้นระดับกลาง')" class="w-full text-left text-xs p-3 rounded-xl bg-baize-950 hover:bg-baize-800 border border-emerald-800/50 text-gray-200 transition">
+                            🎱 แผนคุมขาว &amp; ทำเบรก 20–30 แต้ม
+                        </button>
+                        <button type="button" onclick="useQuickPrompt('ช่วยสรุปโครงสร้างคอร์สสอนสนุกเกอร์พื้นฐาน 4 สัปดาห์สำหรับผู้เริ่มต้นจับคิว')" class="w-full text-left text-xs p-3 rounded-xl bg-baize-950 hover:bg-baize-800 border border-emerald-800/50 text-gray-200 transition">
+                            📋 โครงสร้างคอร์สสอนมือใหม่ 4 สัปดาห์
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-baize-900/90 border border-emerald-800/60 p-5 rounded-2xl flex flex-col min-h-[460px]">
+                    <div class="flex items-center justify-between pb-3 border-b border-emerald-800/60">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">ห้องปรึกษาโค้ชสนุกเกอร์ AI</h3>
+                            <p id="gemini-context-info" class="text-[11px] text-emerald-300 font-body">อิงบริบทจาก ปีที่ 1 • เดือนที่ 1</p>
+                        </div>
+                        <button type="button" onclick="clearGeminiChat()" class="text-xs text-gray-400 hover:text-red-300 transition">ล้างบทสนทนา</button>
+                    </div>
+
+                    <div id="gemini-chat-messages" class="flex-1 overflow-y-auto py-4 space-y-3 text-sm font-body max-h-[360px]">
+                        <div class="bg-baize-950/80 border border-emerald-800/50 rounded-2xl p-3.5 text-gray-200">
+                            สวัสดีครับ! ถามเรื่องกลไกการแทง การคุมลูกขาว การวางแผนเบรก หรือแนวทางการสอนผู้เรียนได้เลยครับ ผมจะปรับคำแนะนำให้เหมาะกับระดับฝีมือ ปี และเดือนที่คุณเลือกอยู่
+                        </div>
+                    </div>
+
+                    <form id="gemini-chat-form" class="pt-3 border-t border-emerald-800/60 flex gap-2">
+                        <input type="text" id="gemini-prompt-input" placeholder="พิมพ์คำถามเรื่องสนุกเกอร์หรือการสอน..." class="flex-1 bg-baize-950 border border-emerald-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500">
+                        <button type="submit" id="gemini-send-btn" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-baize-950 font-bold text-sm transition">
+                            ส่งคำถาม
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'snooker_coach_5yr_v2';
+
+        const SKILL_PROFILES = {
+            beginner: {
+                label: 'มือใหม่เริ่มต้น',
+                years: {
+                    1: {
+                        title: 'วางรากฐานกลไกและสร้างวินัยการซ้อม',
+                        desc: 'เป้าหมาย: ไม่ให้ติดนิสัยเสียตั้งแต่ต้น สร้างความสม่ำเสมอ 4 วัน/สัปดาห์ และเริ่มบันทึกข้อมูลการซ้อม',
+                        months: {
+                            1: ['จัดท่าทางยืนแทง ฐานเท้า และมุมสายตาให้สบายและมั่นคง', 'ฝึกเส้นคิวตรงและการจับคิวที่ไม่เกร็งเกินไป', 'ซ้อมลูกตรงระยะสั้น-กลางให้สม่ำเสมอทุกสัปดาห์', 'เริ่มใช้สมุดบันทึกจดทุกครั้งที่ลงซ้อม'],
+                            2: ['ลดอาการเงยหน้าเร็วและกระตุกคิวตอนปล่อยลูก', 'ฝึกจังหวะสวิงคิวให้สม่ำเสมอทั้งลูกเบาและลูกหนัก', 'ทดสอบความแม่นยำลูกตรงระยะยาวและจดสถิติ', 'ทบทวนกติกาพื้นฐานและการวางตำแหน่งลูกบนโต๊ะ'],
+                            3: ['ทำความเข้าใจเหลี่ยมตัดพื้นฐานและจุดเล็งบนลูกเป้า', 'ฝึกแทงลูกตัดมุมแคบ-มุมกลางพร้อมคุมแรงขาว', 'ฝึกวางขาวให้อยู่ในโซนที่แทงลูกถัดไปได้ง่าย', 'ประเมินพัฒนาการไตรมาสแรกเทียบกับเดือนที่ 1'],
+                            4: ['ฝึก Stun และ Follow เพื่อคุมทิศทางลูกขาวหลังปะทะ', 'ฝึก Draw (สกรูถอย) โดยเน้นความนิ่งของคิว', 'ซ้อมแบบฝึกหัดวางขาวเข้าเหลี่ยม 5 ชุดต่อเนื่อง', 'บันทึกจุดที่คุมขาวหลุดระยะบ่อยที่สุด'],
+                            5: ['เรียนรู้หลักการเล่น Safety เบื้องต้นเพื่อลดความเสี่ยง', 'ฝึกวางลูกขาวเซฟหลังลูกสีและชิ่ง', 'ฝึกประเมินสถานการณ์ว่าควรบุกหรือเซฟ', 'ทดลองเล่นเฟรมจำลองโดยเน้นการเลือกช็อต'],
+                            6: ['ฝึกการแก้ลูกสนุ๊กพื้นฐานจากมุมต่างๆ', 'ซ้อมแทงชิ่งเดียวและสองชิ่งเพื่อแก้สนุ๊กแบบมีเป้าหมาย', 'ฝึกความอดทนเมื่อต้องแก้ลูกยากซ้ำหลายครั้ง', 'สรุปผลครึ่งปีแรกและปรับจุดเน้นของครึ่งปีหลัง'],
+                            7: ['ฝึกเก็บลูกสี (เหลือง-ดำ) เรียงลำดับเพื่อสร้างความต่อเนื่อง', 'ซ้อมภารกิจแดง-สีเพื่อเริ่มต่อยอดเบรก', 'ฝึกนับแต้มและวางแผนล่วงหน้าอย่างน้อย 1–2 ลูก', 'จดสถิติเบรกสูงสุดในแต่ละเดือน'],
+                            8: ['ซ้อมลูกยาวระยะไกลและลูกชิ่งที่ต้องใช้ความมั่นใจ', 'ฝึกการหายใจและรูทีนก่อนแทงในช็อตสำคัญ', 'ทดลองลงซ้อมหรือแข่งกับคู่ซ้อมที่ฝีมือหลากหลาย', 'วิเคราะห์จุดที่หลุดสมาธิเมื่อแต้มสูสี'],
+                            9: ['ฝึกเล่นบนโต๊ะที่มีสภาพผิวผ้าและหลุมต่างกัน', 'ปรับแรงส่งให้เข้ากับความเร็วของโต๊ะและลูกบอล', 'ซ้อมเกมรับผสมการบุกเมื่อคู่แข่งพลาด', 'บันทึกข้อสังเกตเรื่องสภาพโต๊ะและแรงแทง'],
+                            10: ['ทบทวนกลไกการแทงทั้งหมดเพื่อไม่ให้เกิดนิสัยเสียสะสม', 'ฝึกแก้ไขข้อผิดพลาดที่เจอบ่อยในสมุดบันทึก', 'ลองอธิบายทักษะพื้นฐาน 1–2 เรื่องให้คนรอบตัวฟัง', 'จดคำถามที่ผู้ฟังมักสงสัยเพื่อใช้พัฒนาวิธีสอน'],
+                            11: ['ซ้อมจำลองแมตช์จริงต่อเนื่องหลายเฟรมเพื่อดูความอึด', 'ฝึกฟื้นฟูสมาธิหลังเสียเฟรมหรือพลาดลูกง่าย', 'รวบรวมสถิติการซ้อมและการลงสนามตลอดปี', 'ประเมินจุดแข็งและจุดอ่อนของตัวเองอย่างตรงไปตรงมา'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 1 ให้ครบทุกข้อ', 'สรุปบทเรียนสำคัญ 5 ข้อจากการซ้อมตลอด 12 เดือน', 'วางเป้าหมายและปรับโฟกัสสำหรับปีที่ 2', 'ฉลองความสม่ำเสมอและเตรียมพร้อมก้าวสู่ปีถัดไป']
+                        },
+                        axis1: [
+                            'ท่าทางยืนแทงและเส้นคิวมั่นคง ไม่ส่ายหรือเงยหน้าเร็วผิดปกติ',
+                            'แทงลูกตรงระยะสั้น-กลางเข้าเป้าได้สม่ำเสมอ และคุมแรงขาวพื้นฐานได้',
+                            'เข้าใจกติกาพื้นฐาน การเซฟเบื้องต้น และลงซ้อมได้สม่ำเสมอตามแผน'
+                        ],
+                        axis2: [
+                            'มีสมุดบันทึกการซ้อมที่จดต่อเนื่องและวิเคราะห์จุดพลาดของตัวเองได้',
+                            'แยกแยะคำศัพท์และหลักการพื้นฐานได้ชัดเจน พร้อมอธิบายให้คนอื่นเข้าใจง่าย'
+                        ]
+                    },
+                    2: {
+                        title: 'พัฒนาการคุมขาว ลงสนามจริง และรับมือแรงกดดัน',
+                        desc: 'เป้าหมาย: อ่านเหลี่ยมและแรงส่งลูกขาวได้แม่นยำขึ้น ลงแข่งสมัครเล่น/รายการท้องถิ่น และเริ่มสังเกตจุดผิดพลาดของผู้เล่นอื่น',
+                        months: {
+                            1: ['ซ้อมคุมขาวให้อยู่โซนกลางโต๊ะเมื่อแทงลูกแดง', 'ฝึกแบ่งแรง Follow/Stun/Draw ให้ชัดเจนตามระยะ', 'ลดการออกคิวแรงเกินจำเป็นในช็อตที่ต้องการแค่ตำแหน่ง', 'จดสถิติการพลาดเพราะคุมขาวหลุดตำแหน่ง'],
+                            2: ['ฝึกแทงลูกตัดกลางโต๊ะถึงชิ่งไกลให้เข้าเป้าสม่ำเสมอ', 'ซ้อมวางขาวเข้าเหลี่ยมลูกสีเพื่อต่อแต้มทันที', 'ฝึกสังเกตจุดปะทะและมุมสะท้อนของลูกขาว', 'ประเมินความแม่นยำลูกตัดระยะกลาง'],
+                            3: ['ซ้อมเกมรับเชิงรุก (Attacking Safety) เพื่อบีบคู่แข่ง', 'ฝึกแก้สนุ๊กชิ่งเดียวและสองชิ่งในมุมอับ', 'ทบทวนการตัดสินใจบุก/เซฟในสถานการณ์แต้มห่าง', 'จดบันทึกช็อตที่เลือกแทงผิดจังหวะ'],
+                            4: ['ลงสนามซ้อมหรือแข่งแบบเก็บแต้มจริงอย่างน้อยสัปดาห์ละครั้ง', 'ฝึกจัดการอารมณ์และความเร่งรีบหลังพลาดลูกง่าย', 'ฝึกประเมินสถานการณ์บนโต๊ะก่อนลงแทงทุกครั้ง', 'สรุปจุดอ่อนจากการลงสนามจริงรายเดือน'],
+                            5: ['ฝึกทำเบรกต่อเนื่อง 15–25 แต้มโดยเน้นการเลือกช็อตที่มั่นใจ', 'ซ้อมเก็บลูกสีลำดับท้ายโต๊ะเพื่อปิดเฟรม', 'ฝึกวางแผนตำแหน่งขาวล่วงหน้า 2 ลูก', 'บันทึกสถิติเบรกสูงสุดและจำนวนครั้งที่ทำได้'],
+                            6: ['ซ้อมลูกยาวเข้าหลุมมุมและหลุมกลาง', 'ฝึกปรับจังหวะการออกคิวเมื่อต้องใช้แรงส่งเพิ่มขึ้น', 'ทดลองแข่งกับผู้เล่นที่สไตล์ต่างกัน (บุกหนัก / รับเหนียว)', 'ทบทวนผลครึ่งปีและปรับแบบฝึกซ้อม'],
+                            7: ['เริ่มสังเกตท่าทางและจุดผิดพลาดพื้นฐานของเพื่อนร่วมซ้อม', 'ฝึกบอกจุดปรับแก้สั้นๆ แบบเข้าใจง่ายไม่ซับซ้อน', 'จดคำถามที่ผู้เล่นระดับเริ่มต้นมักเจอ', 'สร้างคลังแบบฝึกซ้อมพื้นฐานของตัวเอง'],
+                            8: ['ซ้อมสถานการณ์ไล่แต้มเมื่อคู่แข่งนำห่าง', 'ฝึกวางลูกขาวบังคู่แข่งในจังหวะเสียเปรียบ', 'ซ้อมแก้สนุ๊กแบบเฉือนบางและคุมแรงขาว', 'ประเมินความนิ่งเมื่อเจอแรงกดดัน'],
+                            9: ['ซ้อมบนโต๊ะหลากหลายสภาพและจดความแตกต่างของแรงโต๊ะ', 'ฝึกปรับมุมเล็งเมื่อลูกเป้าหมายอยู่ชิดชิ่ง', 'ซ้อมการคุมขาวในระยะสั้นแบบประณีต', 'ทบทวนสมุดบันทึกเพื่อหาแพทเทิร์นความผิดพลาด'],
+                            10: ['ซ้อมแมตช์จำลองระบบ Best of 3 หรือ Best of 5', 'ฝึกพักฟื้นสมาธิระหว่างเฟรมอย่างเป็นระบบ', 'ลองสาธิตการยืนแทงและลูกตรงให้ผู้เริ่มต้นดู', 'เก็บฟีดแบ็กว่าอธิบายตรงไหนแล้วเข้าใจง่ายขึ้น'],
+                            11: ['เน้นเจาะจุดอ่อนที่เจอซ้ำมากที่สุดตลอดครึ่งปี', 'ซ้อมทบทวนกลไกหลักไม่ให้คิวเสียจังหวะ', 'สรุปสถิติเบรกและความแม่นยำย้อนหลัง', 'ตั้งเป้าการลงสนามและพัฒนาเบรกสำหรับเดือนสุดท้าย'],
+                            12: ['ตรวจสอบเช็คพอยท์ปีที่ 2 ให้ครบถ้วน', 'สรุปจุดแข็งและจุดอ่อนหลักของตัวเอง', 'วางแผนยกระดับสู่เบรกและการออกแบบการสอนในปีที่ 3', 'จัดระเบียบคลังแบบฝึกซ้อมและบันทึกประจำปี']
+                        },
+                        axis1: [
+                            'คุมตำแหน่งลูกขาวด้วย Follow, Stun และ Draw ได้แม่นยำขึ้นในระยะใช้งานจริง',
+                            'ทำเบรก 20–30+ แต้มได้เป็นระยะ และเลือกช็อตบุก/เซฟได้เหมาะสมขึ้น',
+                            'ลงสนามแข่งขันหรือแมตช์จริงอย่างต่อเนื่องและรักษาความนิ่งได้ดีขึ้น'
+                        ],
+                        axis2: [
+                            'สังเกตและชี้จุดผิดพลาดพื้นฐานของผู้เล่นคนอื่นได้ตรงประเด็น',
+                            'เริ่มเก็บคลังแบบฝึกหัดแยกตามหัวข้อ (กลไก, คุมขาว, เกมรับ, เบรก)'
+                        ]
+                    },
+                    3: {
+                        title: 'ต่อยอดเบรก แท็กติก และทดลองสอน',
+                        desc: 'เป้าหมาย: ทำเบรกได้ต่อเนื่องขึ้น เข้าใจจังหวะ Safety และเริ่มทดลองสอนพื้นฐานให้เพื่อนหรือมือใหม่',
+                        months: {
+                            1: ['ซ้อมโครงสร้างการทำเบรก 30–40+ แต้มและคุมขาวเข้าโซน', 'ฝึกแยกแยะช็อตที่ควรต่อเบรกกับช็อตที่ควรเปลี่ยนเป็นเกมรับ', 'ซ้อมวางขาวเปิดกลุ่มลูกแดงอย่างมีเหตุผล', 'จดสถิติการหลุดเบรกและสาเหตุหลัก'],
+                            2: ['ซ้อมวางลูกขาวเซฟละเอียด (Tight Safety) และบังลูกสี', 'ฝึกแก้สนุ๊กยากและประเมินความเสี่ยงก่อนแทง', 'ฝึกอ่านเกมคู่แข่งเมื่อแต้มสูสี', 'บันทึกช็อตเกมรับที่เปลี่ยนรูปเกมได้'],
+                            3: ['ร่างโครงสร้างหลักสูตรพื้นฐาน 4–6 บทสำหรับมือใหม่', 'จัดลำดับการสอนจากท่าทาง กลไก ลูกตรง เหลี่ยม และคุมขาว', 'ทดลองสอนตัวต่อตัวกับคนรู้จักหรือมือใหม่', 'จดบันทึกจุดที่ผู้เรียนเข้าใจช้าหรือทำผิดบ่อย'],
+                            4: ['ซ้อมลูกยาวและลูกชิ่งในจังหวะเปิดเกมหรือแก้สถานการณ์', 'ฝึกคุมแรงลูกขาวเมื่อต้องแทงข้ามระยะไกล', 'ทดลองใช้แบบฝึกซ้อมที่ออกแบบเองกับผู้เรียน', 'ปรับปรุงวิธีอธิบายให้กระชับและเห็นภาพชัดขึ้น'],
+                            5: ['ซ้อมการคุมจังหวะเกมและบริหารเวลาคิดช็อตในการแข่งจริง', 'ฝึกฟื้นฟูสมาธิหลังพลาดลูกสำคัญ', 'ลงแข่งรายการสมัครเล่นหรือแมตช์จริงอย่างสม่ำเสมอ', 'วิเคราะห์จุดพลาดจากการแข่งขัน'],
+                            6: ['ประเมินผลการทดลองสอนครึ่งปีแรก', 'ปรับปรุงใบงานหรือแบบฝึกหัดสำหรับผู้เริ่มต้น', 'ซ้อมเบรกและคุมขาวต่อเนื่องเพื่อรักษามาตรฐานการสาธิต', 'ตั้งเป้าครึ่งปีหลัง'],
+                            7: ['ซ้อมการเปิดกลุ่มลูกแดงและการคุมขาวในโซนทำแต้ม', 'ฝึกแก้ปัญหาเมื่อลูกขาวติดหรือมุมไม่เปิด', 'ทดลองสอนการคุมขาวพื้นฐาน (Follow/Stun/Draw)', 'จดคำถามที่ผู้เรียนมักถามบ่อย'],
+                            8: ['ซ้อมแท็กติกการเล่นเมื่อต้องแก้เกมในเฟรมที่ตามหลัง', 'ฝึกวางแผนการเล่นล่วงหน้า 2–3 ช็อต', 'บันทึกสถิติการลงสนามและการสอน', 'ปรับจังหวะการสื่อสารเวลาอยู่หน้าโต๊ะกับผู้เรียน'],
+                            9: ['ซ้อมปรับตัวกับสภาพโต๊ะและลูกบอลที่ต่างกันอย่างรวดเร็ว', 'ฝึกซ้อมแบบกดดันเวลาหรือจำนวนช็อต', 'ทดลองให้ผู้เรียนทำแบบทดสอบทักษะพื้นฐาน', 'ประเมินความก้าวหน้าของผู้เรียน'],
+                            10: ['ทบทวนกลไกการแทงของตัวเองเพื่อรักษาความคม', 'ปรับปรุงคู่มือหรือสคริปต์การสอนให้เป็นระบบยิ่งขึ้น', 'ซ้อมการให้ฟีดแบ็กเชิงบวกและแก้ไขจุดพลาดอย่างตรงจุด', 'สรุปบทเรียนด้านการสอน'],
+                            11: ['ลงแมตช์จริงเพื่อทดสอบความต่อเนื่องของเกมรุกและเกมรับ', 'รวบรวมข้อมูลสถิติตลอดปีทั้งด้านการเล่นและการสอน', 'ประเมินความพร้อมสู่บทบาทโค้ชเต็มตัวในปีที่ 4', 'วางแผนปรับจุดอ่อน'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 3 ให้ครบทุกข้อ', 'สรุปหลักสูตรทดลองสอนฉบับสมบูรณ์', 'วางเป้าหมายปีที่ 4 ด้านมาตรฐานโค้ชและตัวตน', 'ปิดปีที่ 3 อย่างเป็นระบบ']
+                        },
+                        axis1: [
+                            'ทำเบรก 40–50+ แต้มได้ในจังหวะที่เปิด และวางแผนการเล่นล่วงหน้าได้หลายช็อต',
+                            'วางเกมรับและแก้สนุ๊กได้อย่างมีเหตุผล ลดการเปิดโอกาสให้คู่แข่งง่ายๆ',
+                            'รักษามาตรฐานการเล่นในแมตช์แข่งขันได้สม่ำเสมอขึ้น'
+                        ],
+                        axis2: [
+                            'มีโครงสร้างการสอนพื้นฐานที่เป็นขั้นเป็นตอนสำหรับผู้เริ่มต้น',
+                            'ทดลองสอนผู้เรียนจริงและปรับวิธีอธิบายให้เหมาะกับผู้เรียนแต่ละคน'
+                        ]
+                    },
+                    4: {
+                        title: 'ยกระดับมาตรฐานโค้ช เก็บชั่วโมงสอน และสร้างตัวตน',
+                        desc: 'เป้าหมาย: มีระบบการประเมินผู้เรียนที่ชัดเจน เก็บชั่วโมงสอนจริงจัง และสร้างคอนเทนต์/ความน่าเชื่อถือในวงการ',
+                        months: {
+                            1: ['กำหนดเกณฑ์ประเมินทักษะผู้เรียนระดับเริ่มต้นและระดับกลาง', 'จัดทำแบบฟอร์มติดตามพัฒนาการของผู้เรียนรายสัปดาห์', 'เดินหน้าเก็บชั่วโมงสอนอย่างสม่ำเสมอ', 'บันทึกปัญหาที่พบบ่อยในแต่ละระดับ'],
+                            2: ['พัฒนาหลักสูตรระดับกลางเน้นการคุมขาวและการต่อเบรก', 'ออกแบบแบบฝึกหัดแยกตามจุดอ่อนของผู้เรียนแต่ละคน', 'ซ้อมการสาธิตช็อตให้ชัดเจนทั้งลูกบุกและลูกเซฟ', 'รวบรวมฟีดแบ็กจากผู้เรียน'],
+                            3: ['สร้างตัวตนและแชร์ความรู้สนุกเกอร์อย่างสม่ำเสมอ', 'ทำคลิปสั้นหรือบทความสั้นอธิบายเทคนิคที่เข้าใจง่าย', 'รักษาความสม่ำเสมอในการซ้อมของตัวเองควบคู่กับการสอน', 'ประเมินการเติบโตของช่องทาง/ผู้ติดตาม'],
+                            4: ['ฝึกวิเคราะห์เกมการแข่งขันเพื่อนำมาสอนผู้เรียนระดับกลาง', 'สอนการวางแผนแท็กติกและการเลือกช็อตอย่างเป็นระบบ', 'ลงแข่งหรือซ้อมหนักเพื่อรักษามาตรฐานฝีมือ', 'จดบันทึกเคสการสอนที่น่าสนใจ'],
+                            5: ['ทบทวนและปรับปรุงวิธีสอนให้เข้ากับผู้เรียนที่เรียนรู้ช้า-เร็วต่างกัน', 'ฝึกการวางแผนระยะยาวให้ผู้เรียนแต่ละคน', 'เก็บชั่วโมงสอนและติดตามผลต่อเนื่อง', 'สรุปสถิติการสอนครึ่งปีแรก'],
+                            6: ['ประเมินมาตรฐานการสอนของตัวเองเทียบกับเป้าหมายปีที่ 4', 'ปรับปรุงสื่อการสอนและแบบฝึกหัดให้ทันสมัย', 'ซ้อมทบทวนกลไกและการทำเบรกของตัวเอง', 'วางแผนครึ่งปีหลัง'],
+                            7: ['เน้นการแก้ปัญหาเฉพาะหน้าของผู้เรียนในสนามจริง', 'สอนการรับมือกับความกดดันและการเสียสมาธิ', 'ทดลองจัดเวิร์กช็อปหรือคลาสกลุ่มย่อย', 'เก็บผลตอบรับผู้เข้าร่วม'],
+                            8: ['อัปเดตคลังแบบฝึกหัดตามสถานการณ์การแข่งขันจริง', 'ฝึกการสื่อสารที่กระชับ ชัดเจน และสร้างความมั่นใจให้ผู้เรียน', 'รักษาจังหวะการซ้อมส่วนตัว 4 วัน/สัปดาห์', 'บันทึกสถิติพัฒนาการของผู้เรียน'],
+                            9: ['วิเคราะห์จุดแข็งจุดอ่อนของระบบการสอนปัจจุบัน', 'ปรับปรุงการติดตามผลผู้เรียนให้วัดผลได้ชัดเจนขึ้น', 'เตรียมความพร้อมด้านมาตรฐานและใบรับรอง/เครือข่ายโค้ช', 'สรุปผลไตรมาสที่ 3'],
+                            10: ['ขยายฐานผู้เรียนและสร้างความน่าเชื่อถือในชุมชนสนุกเกอร์', 'แบ่งปันเคสความสำเร็จหรือพัฒนาการของผู้เรียน (โดยขออนุญาต)', 'ซ้อมยกระดับความแม่นยำและการคุมขาวของตัวเอง', 'วางแผนช่วงปลายปี'],
+                            11: ['สรุปชั่วโมงสอนและผลลัพธ์ของผู้เรียนตลอดปี', 'ทบทวนจุดที่ควรปรับปรุงก่อนก้าวสู่ปีสุดท้าย', 'จัดทำแผนธุรกิจ/แผนการสอนระยะยาว', 'ประเมินภาพรวมปีที่ 4'],
+                            12: ['ตรวจสอบเช็คพอยท์ปีที่ 4 ให้ครบทุกข้อ', 'สรุปบทเรียนสำคัญจากการสอนจริง', 'วางเป้าหมายสู่การเป็นโค้ชมืออาชีพเต็มตัวในปีที่ 5', 'เตรียมพร้อมก้าวสู่ปีที่ 5']
+                        },
+                        axis1: [
+                            'เล่นได้ครบเครื่องทั้งลูกบุก ลูกยาว การคุมขาว และเกมรับภายใต้ความกดดัน',
+                            'วิเคราะห์เกมและจุดอ่อนของคู่แข่งหรือผู้เรียนได้รวดเร็วและแม่นยำ'
+                        ],
+                        axis2: [
+                            'มีหลักสูตรการสอนหลายระดับ (เริ่มต้น – กลาง – พัฒนาเบรก/แท็กติก)',
+                            'มีชั่วโมงการสอนและฟีดแบ็กจากผู้เรียน รวมถึงตัวตน/ช่องทางสื่อสารที่ชัดเจน'
+                        ]
+                    },
+                    5: {
+                        title: 'โค้ชสนุกเกอร์มืออาชีพและระบบสอนที่ยั่งยืน',
+                        desc: 'เป้าหมาย: ถ่ายทอดได้ครบทั้งเทคนิค แท็กติก และจิตวิทยาการแข่งขัน พร้อมคอร์สหรือโปรแกรมสอนที่เป็นระบบ',
+                        months: {
+                            1: ['วางระบบคอร์สสอนและแผนการพัฒนาผู้เรียนแบบครบวงจร', 'กำหนดมาตรฐานการวัดผลตั้งแต่เริ่มเรียนจนจบหลักสูตร', 'รักษามาตรฐานการซ้อมและสาธิตของตัวเองอย่างต่อเนื่อง', 'บันทึกข้อมูลการดำเนินงานรายเดือน'],
+                            2: ['ยกระดับการสอนด้านแท็กติกขั้นสูงและการวางแผนเฟรม', 'สอนการบริหารอารมณ์และจิตวิทยาการแข่งขันอย่างเป็นระบบ', 'ติดตามผลผู้เรียนระยะยาวและปรับแผนรายบุคคล', 'สรุปผลการทำงาน'],
+                            3: ['พัฒนาสื่อ คู่มือ หรือแบบฝึกหัดมาตรฐานของตัวเอง', 'สร้างความสม่ำเสมอของรายได้และชั่วโมงสอน', 'แลกเปลี่ยนความรู้กับโค้ชหรือนักกีฬาในวงการ', 'ประเมินไตรมาสแรก'],
+                            4: ['เน้นคุณภาพการสอนและการดูแลผู้เรียนรายบุคคล', 'ปรับแผนการฝึกให้เหมาะกับเป้าหมายของผู้เรียนแต่ละคน', 'รักษาความฟิตและทักษะการเล่นของตัวเอง', 'จดบันทึกบทเรียนสำคัญ'],
+                            5: ['ทบทวนระบบการทำงานและการบริหารเวลาทั้งหมด', 'ลดจุดรั่วไหลและเพิ่มประสิทธิภาพการสอน', 'ประเมินผลลัพธ์ของผู้เรียนในช่วงครึ่งปีแรก', 'วางแผนครึ่งปีหลัง'],
+                            6: ['สรุปผลครึ่งปีที่ 5 ทั้งด้านฝีมือและระบบการสอน', 'อัปเดตหลักสูตรให้ตอบโจทย์ผู้เรียนยุคใหม่', 'คงความสม่ำเสมอในการซ้อมและแบ่งปันความรู้', 'ตั้งเป้าครึ่งปีหลัง'],
+                            7: ['เจาะลึกการโค้ชผู้เล่นที่ต้องการก้าวสู่การแข่งขันจริง', 'วางแผนการซ้อมและวิเคราะห์แมตช์ให้ผู้เรียน', 'พัฒนาความสามารถในการถ่ายทอดให้คมชัดยิ่งขึ้น', 'บันทึกผลลัพธ์'],
+                            8: ['สร้างความยั่งยืนให้ระบบการสอนและแบรนด์โค้ช', 'ทบทวนมาตรฐานการบริการและการดูแลผู้เรียน', 'รักษาสมดุลระหว่างการสอน การซ้อม และชีวิตส่วนตัว', 'ประเมินผลรายเดือน'],
+                            9: ['ประเมินความสำเร็จของผู้เรียนตามเป้าหมายที่ตั้งไว้', 'ปรับปรุงรายละเอียดหลักสูตรจากข้อมูลจริง', 'ต่อยอดเครือข่ายและความร่วมมือในวงการสนุกเกอร์', 'สรุปไตรมาสที่ 3'],
+                            10: ['เตรียมความพร้อมสำหรับปีถัดไปและการขยายผล', 'ทบทวนคลังแบบฝึกหัดและคู่มือสอนทั้งหมด', 'รักษามาตรฐานการเล่นและสาธิตในระดับสูง', 'บันทึกข้อเสนอแนะ'],
+                            11: ['สรุปผลลัพธ์ตลอดทั้งปีที่ 5 และตลอดเส้นทาง 5 ปี', 'ประเมินความสำเร็จเทียบกับวิสัยทัศน์โค้ชที่ตั้งไว้', 'วางแผนก้าวต่อไปในฐานะโค้ชมืออาชีพ', 'จัดทำรายงานสรุปส่วนตัว'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 5 ให้ครบทุกข้อ', 'ฉลองความสำเร็จของเส้นทาง 5 ปี', 'กำหนดเป้าหมายบทใหม่ในเส้นทางโค้ชสนุกเกอร์', 'เริ่มรอบการพัฒนาอย่างยั่งยืน']
+                        },
+                        axis1: [
+                            'รักษาสมรรถภาพและมาตรฐานการสาธิตช็อตได้ชัดเจน แม่นยำ และน่าเชื่อถือ',
+                            'เข้าใจบริบทการแข่งขันและการพัฒนาผู้เล่นในระยะยาวอย่างรอบด้าน'
+                        ],
+                        axis2: [
+                            'มีระบบการสอน แผนการฝึก และแนวทางติดตามผลผู้เรียนที่ทำซ้ำได้จริง',
+                            'เป็นที่ยอมรับในฐานะโค้ชที่ช่วยให้ผู้เรียนพัฒนาฝีมือและรักกีฬานี้ได้อย่างยั่งยืน'
+                        ]
+                    }
+                }
+            },
+            improver: {
+                label: 'พื้นฐาน / เคยแทงมาบ้าง',
+                years: {
+                    1: {
+                        title: 'รื้อจุดอ่อนกลไก คุมขาวเป็นระบบ และสร้างวินัยซ้อม',
+                        desc: 'เป้าหมาย: ล้างนิสัยเสียจากการเล่นเอง วางหลักการคุมขาวและเกมรับให้ถูกต้อง และเริ่มจดสถิติอย่างจริงจัง',
+                        months: {
+                            1: ['ตรวจเช็กและปรับท่าทางยืนแทง แนวสายตา และจุดปล่อยคิว', 'แก้ไขอาการเงยหน้าเร็วและกระตุกคิวในช็อตพื้นฐาน', 'ซ้อมลูกตรงและลูกตัดมุมใกล้-กลางแบบวัดผลได้', 'เริ่มบันทึกเบรกสูงสุดและความแม่นยำทุกครั้งที่ซ้อม'],
+                            2: ['จัดระบบ Follow, Stun และ Draw ให้คุมระยะหยุดของลูกขาวได้', 'ฝึกวางขาวเข้าเหลี่ยมลูกสีในระยะใกล้-กลาง', 'ลดการแทงแบบคาดเดาโดยเปลี่ยนเป็นการเล็งและคุมแรง', 'ประเมินจุดอ่อนที่พบบ่อยจากสมุดบันทึก'],
+                            3: ['วางหลักการ Safety เบื้องต้นเพื่อลดการเปิดลูกให้คู่แข่ง', 'ซ้อมแก้สนุ๊กพื้นฐานแบบมีทางเลือกและคุมแรงขาว', 'ฝึกตัดสินใจเลือกระหว่างบุกต่อกับเซฟเมื่อแต้มไม่เอื้อ', 'สรุปผลไตรมาสแรก'],
+                            4: ['ซ้อมเก็บลูกสีเรียงลำดับและภารกิจแดง-สีเพื่อสร้างเบรก', 'ฝึกวางแผนตำแหน่งขาวล่วงหน้า 1–2 ช็อต', 'ทดสอบความนิ่งของคิวในลูกระยะกลางถึงยาว', 'จดสถิติเบรกสูงสุดรายเดือน'],
+                            5: ['ลงเล่นเฟรมจริงหรือซ้อมแข่งเพื่อทดสอบการคุมอารมณ์', 'ฝึกแก้ปัญหาเมื่อพลาดลูกง่ายหรือเสียจังหวะเกม', 'วิเคราะห์ช็อตที่เสียแต้มจากการเลือกช็อตผิด', 'ปรับแบบฝึกซ้อมให้ตรงจุดอ่อน'],
+                            6: ['ซ้อมลูกยาวและลูกชิ่งเพื่อเพิ่มทางเลือกในการทำแต้ม', 'ทดลองอธิบายหลักกลไกและลูกตรงให้เพื่อนฟัง', 'สรุปพัฒนาการครึ่งปีแรกเทียบกับจุดเริ่มต้น', 'ปรับโฟกัสครึ่งปีหลัง'],
+                            7: ['ซ้อมการต่อเบรก 20–30+ แต้มในสถานการณ์ที่ลูกเปิด', 'ฝึกคุมลูกขาวในโซนกลางโต๊ะและหลังชิ่ง', 'ซ้อมแก้สนุ๊กชิ่งเดียวและสองชิ่งอย่างเป็นระบบ', 'จดบันทึกจุดที่หลุดเบรกบ่อย'],
+                            8: ['ฝึกการเล่นภายใต้ความกดดันและจำกัดเวลาคิดช็อต', 'ซ้อมปรับแรงส่งเมื่อเล่นบนโต๊ะที่ความเร็วต่างกัน', 'เริ่มจดข้อผิดพลาดที่เจอบ่อยในผู้เล่นระดับเริ่มต้น', 'ประเมินความสม่ำเสมอ'],
+                            9: ['ต่อยอดแบบฝึกหัดคุมขาวและวางตำแหน่งให้ละเอียดขึ้น', 'ฝึกวางเกมรับเพื่อบีบให้คู่แข่งต้องแทงยาก', 'ทดลองชี้จุดผิดพลาดพื้นฐานให้คนรอบตัวแบบสุภาพและตรงจุด', 'เก็บฟีดแบ็กจากการสื่อสาร'],
+                            10: ['ทบทวนกลไกการแทงทั้งหมดเพื่อไม่ให้กลับไปติดนิสัยเดิม', 'ซ้อมแมตช์จำลองเพื่อดูความต่อเนื่องของเกมรุก-รับ', 'เริ่มร่างโครงสร้างการสอนพื้นฐานสั้นๆ', 'สรุปสถิติประจำเดือน'],
+                            11: ['เจาะจุดบอดที่เหลืออยู่ให้ชัดเจนก่อนปิดปี', 'ซ้อมทบทวนลูกยากและสถานการณ์แก้สนุ๊ก', 'สรุปภาพรวมการซ้อมและเบรกตลอดปี', 'เตรียมตัวประเมินเช็คพอยท์ปีที่ 1'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 1 ให้ครบทุกข้อ', 'สรุปบทเรียนสำคัญจากการปรับพื้นฐานปีแรก', 'วางเป้าหมายพัฒนาเบรกและการลงสนามในปีที่ 2', 'ปิดปีที่ 1']
+                        },
+                        axis1: [
+                            'ปรับท่าทางและกลไกการแทงให้ถูกต้อง ลดอาการเงยหน้าและคิวเบี้ยวได้ชัดเจน',
+                            'คุมขาวด้วย Follow, Stun, Draw และเล่น Safety พื้นฐานได้เป็นระบบ',
+                            'ทำเบรก 20–30 แต้มได้และลงซ้อม/แข่งจริงอย่างสม่ำเสมอ'
+                        ],
+                        axis2: [
+                            'มีสมุดบันทึกสถิติที่วิเคราะห์จุดอ่อนและพัฒนาการของตัวเองได้จริง',
+                            'เริ่มอธิบายหลักการพื้นฐานและชี้จุดพลาดให้ผู้เล่นเริ่มต้นเข้าใจง่าย'
+                        ]
+                    },
+                    2: {
+                        title: 'ยกระดับเบรก แท็กติกในสนาม และเริ่มเก็บคลังการสอน',
+                        desc: 'เป้าหมาย: ทำเบรกได้ต่อเนื่อง 30–40+ แต้ม เล่นเกมรับ-รุกได้สมดุลขึ้น และจัดระบบแบบฝึกหัดสำหรับสอน',
+                        months: {
+                            1: ['ซ้อมโครงสร้างการทำเบรก 30+ แต้มและการคุมขาวเข้าเหลี่ยม', 'ฝึกวางแผนการเล่นล่วงหน้าอย่างน้อย 2 ช็อต', 'ซ้อมเกมรับเพื่อตัดโอกาสคู่แข่งในจังหวะสูสี', 'จดสถิติเบรกและความแม่นยำ'],
+                            2: ['ซ้อมลูกยาวและลูกชิ่งในสถานการณ์จริง', 'ฝึกคุมแรงส่งลูกขาวเมื่อต้องเปิดกลุ่มลูกแดง', 'ลงสนามแข่งสมัครเล่นหรือแมตช์จริงอย่างต่อเนื่อง', 'วิเคราะห์จุดพลาดจากการแข่งขัน'],
+                            3: ['ฝึกแก้สนุ๊กยากและวางลูกขาวเซฟแบบมีเป้าหมาย', 'ฝึกฟื้นฟูสมาธิหลังเสียแต้มหรือพลาดลูกสำคัญ', 'เริ่มจัดหมวดหมู่แบบฝึกหัดแยกตามทักษะ', 'ประเมินไตรมาสแรก'],
+                            4: ['ซ้อมการเก็บแต้มปิดเฟรมและการบริหารความเสี่ยง', 'ฝึกประเมินสถานการณ์ว่าควรเล่นเกมบุกหรือเกมรับ', 'ทดลองสอนทักษะพื้นฐานให้มือใหม่และสังเกตจุดติดขัด', 'ปรับวิธีอธิบายให้เข้าใจง่ายขึ้น'],
+                            5: ['ซ้อมบนโต๊ะหลากหลายสภาพและปรับแรงแทงให้เข้ากับโต๊ะ', 'ฝึกการรักษาความนิ่งในเฟรมตัดสินหรือแต้มสูสี', 'จดบันทึกเคสการสอนและคำถามของผู้เรียน', 'สรุปสถิติครึ่งปีแรก'],
+                            6: ['ประเมินพัฒนาการครึ่งปีที่ 2 ทั้งฝีมือและวิธีสื่อสาร', 'ปรับปรุงคลังแบบฝึกหัดให้ใช้งานได้จริง', 'ซ้อมเบรกและคุมขาวอย่างต่อเนื่อง', 'วางแผนครึ่งปีหลัง'],
+                            7: ['ซ้อมการคุมขาวในระยะไกลและการวางตำแหน่งลูกสี', 'ฝึกแก้ปัญหาเมื่อลูกขาวหรือลูกเป้าอยู่ในมุมอับ', 'ทดลองสอนการคุมขาวและเหลี่ยมตัดพื้นฐาน', 'จดบันทึกผลตอบรับผู้เรียน'],
+                            8: ['ลงแมตช์จริงเพื่อทดสอบความอึดและความสม่ำเสมอ', 'ฝึกควบคุมจังหวะเกมไม่ให้ไหลตามคู่แข่ง', 'ทบทวนจุดอ่อนของตัวเองจากสมุดบันทึก', 'ปรับแผนการซ้อม'],
+                            9: ['ซ้อมแท็กติกการแก้เกมเมื่อแต้มตามหลัง', 'ฝึกชี้จุดผิดพลาดและให้คำแนะนำแบบเป็นขั้นเป็นตอน', 'เก็บข้อมูลสถิติการซ้อมและลงแข่ง', 'ประเมินไตรมาสที่ 3'],
+                            10: ['ทบทวนกลไกการแทงและรักษามาตรฐานการสาธิต', 'ทดลองจัดเซสชันซ้อม/สอนแบบมีโจทย์ชัดเจน', 'สรุปบทเรียนด้านการถ่ายทอดความรู้', 'วางแผนช่วงปลายปี'],
+                            11: ['เจาะจุดอ่อนที่ยังค้างอยู่ให้ชัดเจน', 'ซ้อมแมตช์จำลองต่อเนื่องหลายเฟรม', 'สรุปสถิติเบรกและความแม่นยำประจำปี', 'เตรียมประเมินเช็คพอยท์ปีที่ 2'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 2 ให้ครบทุกข้อ', 'สรุปจุดแข็งและจุดที่ต้องพัฒนาต่อในปีที่ 3', 'วางแผนสร้างหลักสูตรสอนในปีที่ 3', 'ปิดปีที่ 2']
+                        },
+                        axis1: [
+                            'ทำเบรก 30–40+ แต้มได้เป็นระยะ และคุมตำแหน่งลูกขาวในเกมรุก-รับได้ดีขึ้น',
+                            'เลือกช็อตบุก/เซฟและแก้สนุ๊กได้สมเหตุสมผลภายใต้ความกดดัน',
+                            'มีสถิติการลงสนามและพัฒนาการที่ตรวจสอบได้ในสมุดบันทึก'
+                        ],
+                        axis2: [
+                            'มีคลังแบบฝึกหัดและแนวทางแก้ไขจุดพลาดที่นำไปใช้สอนจริงได้',
+                            'ถ่ายทอดเทคนิคพื้นฐานและกลางได้ชัดเจนและเป็นลำดับขั้นตอน'
+                        ]
+                    },
+                    3: {
+                        title: 'ต่อยอดเบรกสูง วางหลักสูตรสอน และสร้างตัวตนโค้ช',
+                        desc: 'เป้าหมาย: ทำเบรก 40–50+ แต้มได้สม่ำเสมอขึ้น มีหลักสูตรสอนที่เป็นระบบ และเริ่มสร้างตัวตนในฐานะโค้ช',
+                        months: {
+                            1: ['ซ้อมเบรก 40–50+ แต้มและการคุมขาวเพื่อต่อแต้มต่อเนื่อง', 'ฝึกวางแผนการเล่นล่วงหน้า 2–3 ช็อต', 'จัดทำโครงสร้างคอร์สสอนระดับเริ่มต้นและระดับกลาง', 'เริ่มสอนจริงตามโครงสร้างที่วางไว้'],
+                            2: ['ซ้อมเกมรับระดับสูงและการบีบคู่แข่งให้เสียเปรียบ', 'ฝึกแก้สนุ๊กและประเมินความคุ้มค่าของช็อต', 'ปรับปรุงหลักสูตรสอนจากประสบการณ์สอนจริง', 'จดสถิติการซ้อมและการสอน'],
+                            3: ['ซ้อมลูกยาวและลูกชิ่งในสถานการณ์กดดัน', 'ฝึกการให้ฟีดแบ็กและออกแบบแบบฝึกหัดเฉพาะบุคคล', 'เริ่มทำคอนเทนต์ให้ความรู้ด้านสนุกเกอร์', 'ประเมินไตรมาสแรก'],
+                            4: ['ลงแข่งหรือแมตช์จริงเพื่อรักษามาตรฐานการเล่น', 'ฝึกบริหารอารมณ์และสมาธิในเกมระดับสูง', 'ขยายชั่วโมงการสอนและติดตามผลผู้เรียน', 'สรุปจุดปรับปรุง'],
+                            5: ['ทบทวนกลไกการแทงและการคุมขาวของตัวเอง', 'ปรับปรุงสื่อการสอนและแบบฝึกหัดให้ชัดเจนขึ้น', 'วิเคราะห์จุดอ่อนของผู้เรียนและวางแผนแก้เป็นรายคน', 'สรุปผลครึ่งปีแรก'],
+                            6: ['ประเมินความก้าวหน้าครึ่งปีด้านฝีมือและระบบการสอน', 'ปรับแผนครึ่งปีหลังให้สอดคล้องกับเป้าหมาย', 'ซ้อมเบรกและแท็กติกต่อเนื่อง', 'จดสถิติประจำเดือน'],
+                            7: ['ซ้อมการเปิดกลุ่มลูกแดงและการคุมขาวเข้าโซนทำแต้ม', 'ฝึกแก้ปัญหาในสถานการณ์ซับซ้อนบนโต๊ะ', 'ทดลองสอนผู้เรียนที่ต้องการพัฒนาเบรกและคุมขาว', 'เก็บฟีดแบ็กจากผู้เรียน'],
+                            8: ['ลงแมตช์แข่งขันเพื่อทดสอบความเสถียรของเกม', 'ฝึกการวิเคราะห์เกมและวางแผนแท็กติกให้ผู้เล่นอื่น', 'พัฒนาคุณภาพคอนเทนต์และตัวตนโค้ช', 'ประเมินผลรายเดือน'],
+                            9: ['ซ้อมสถานการณ์พลิกเกมและแก้สนุ๊กยาก', 'ปรับระบบการติดตามผลผู้เรียนให้เป็นรูปธรรม', 'ทบทวนจุดอ่อนของตัวเองจากบันทึกการซ้อม', 'สรุปไตรมาสที่ 3'],
+                            10: ['รักษามาตรฐานการสาธิตและการเล่นในระดับสูง', 'ขัดเกลาวิธีสอนให้กระชับและตรงประเด็นยิ่งขึ้น', 'รวบรวมสถิติและผลลัพธ์ของผู้เรียน', 'วางแผนปลายปี'],
+                            11: ['เจาะจุดที่ยังต้องยกระดับก่อนเข้าสู่ปีที่ 4', 'ซ้อมแมตช์จำลองและทบทวนแท็กติกสำคัญ', 'สรุปผลงานตลอดปีที่ 3', 'เตรียมประเมินเช็คพอยท์'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 3 ให้ครบทุกข้อ', 'สรุปโครงสร้างหลักสูตรและบทเรียนการสอน', 'วางเป้าหมายสู่การยกระดับมาตรฐานโค้ชในปีที่ 4', 'ปิดปีที่ 3']
+                        },
+                        axis1: [
+                            'ทำเบรก 40–50+ แต้มได้ในจังหวะที่เปิด และวางแผนการเล่นได้ล่วงหน้าหลายช็อต',
+                            'เล่นเกมรับและแก้สนุ๊กได้อย่างมีชั้นเชิง ลดความผิดพลาดง่ายๆ',
+                            'รักษามาตรฐานการเล่นในแมตช์จริงได้อย่างสม่ำเสมอ'
+                        ],
+                        axis2: [
+                            'มีหลักสูตรการสอนที่เป็นระบบและปรับตามผู้เรียนแต่ละคนได้',
+                            'มีตัวตนและแนวทางการสื่อสารด้านโค้ชที่ชัดเจนและน่าเชื่อถือ'
+                        ]
+                    },
+                    4: {
+                        title: 'ยกระดับมาตรฐานโค้ชมืออาชีพและขยายระบบการสอน',
+                        desc: 'เป้าหมาย: มีระบบการสอนหลายระดับ ประเมินและพัฒนาผู้เรียนได้อย่างเป็นระบบ และสร้างความน่าเชื่อถือในวงการ',
+                        months: {
+                            1: ['จัดระบบหลักสูตรครบทุกระดับตั้งแต่พื้นฐานจนถึงพัฒนาเกม', 'กำหนดเกณฑ์วัดผลและแผนการฝึกเฉพาะบุคคลให้ผู้เรียน', 'รักษามาตรฐานการซ้อมและสาธิตของตัวเอง', 'บันทึกข้อมูลการสอนรายเดือน'],
+                            2: ['สอนการวิเคราะห์เกม การเลือกช็อต และการรับมือแรงกดดัน', 'พัฒนาแบบฝึกหัดแก้จุดบอดเฉพาะทางให้ผู้เรียน', 'ลงแข่งหรือซ้อมหนักเพื่อรักษาความคม', 'ประเมินผลผู้เรียน'],
+                            3: ['สร้างความต่อเนื่องของคอนเทนต์และตัวตนในวงการ', 'เก็บชั่วโมงสอนและรวบรวมฟีดแบ็กอย่างเป็นระบบ', 'วิเคราะห์จุดแข็งจุดอ่อนของระบบการสอน', 'สรุปไตรมาสแรก'],
+                            4: ['ซ้อมแท็กติกขั้นสูงและการคุมขาวในระยะไกล', 'ฝึกถ่ายทอดวิธีคิดเชิงกลยุทธ์ให้ผู้เรียนเข้าใจง่าย', 'ปรับปรุงกระบวนการสอนให้มีประสิทธิภาพขึ้น', 'จดบันทึกเคสการสอน'],
+                            5: ['ประเมินผลการพัฒนาของผู้เรียนในช่วงครึ่งปีแรก', 'ทบทวนและปรับปรุงแบบฝึกหัดให้ทันสมัย', 'รักษาวินัยการซ้อมส่วนตัว 4 วัน/สัปดาห์', 'สรุปผลครึ่งปี'],
+                            6: ['ประเมินมาตรฐานโค้ชของตัวเองเทียบกับเป้าหมายปีที่ 4', 'วางแผนขยายระบบการสอนและกลุ่มผู้เรียน', 'ซ้อมทบทวนกลไกและเบรกต่อเนื่อง', 'จดสถิติประจำเดือน'],
+                            7: ['เน้นการโค้ชผู้เรียนที่ลงสนามแข่งขันจริง', 'ฝึกวางแผนการซ้อมและแก้เกมเฉพาะหน้าให้ผู้เรียน', 'จัดคลาสหรือเวิร์กช็อปเฉพาะหัวข้อ', 'เก็บผลตอบรับผู้เรียน'],
+                            8: ['พัฒนาการสื่อสารและการโค้ชในสถานการณ์กดดัน', 'ทบทวนสถิติการสอนและพัฒนาการของผู้เรียน', 'รักษาความสม่ำเสมอในการซ้อมของตัวเอง', 'ประเมินผลรายเดือน'],
+                            9: ['ปรับปรุงระบบติดตามผลและประเมินผลผู้เรียน', 'แลกเปลี่ยนประสบการณ์กับคนในวงการสนุกเกอร์', 'สรุปผลไตรมาสที่ 3', 'วางแผนปลายปี'],
+                            10: ['ยกระดับคุณภาพการสอนและมาตรฐานการดูแลผู้เรียน', 'ทบทวนคลังแบบฝึกหัดและคู่มือทั้งหมด', 'ซ้อมรักษามาตรฐานการเล่นและสาธิต', 'จดบันทึกแผนงาน'],
+                            11: ['สรุปชั่วโมงสอนและพัฒนาการของผู้เรียนตลอดปี', 'ประเมินจุดที่ควรยกระดับในปีสุดท้าย', 'วางแผนระบบการสอนระยะยาว', 'เตรียมประเมินเช็คพอยท์'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 4 ให้ครบทุกข้อ', 'สรุปบทเรียนสำคัญจากการสอนและสร้างตัวตน', 'วางเป้าหมายสู่ปีที่ 5 ในฐานะโค้ชมืออาชีพ', 'ปิดปีที่ 4']
+                        },
+                        axis1: [
+                            'เล่นได้ครบเครื่องทั้งลูกบุก ลูกยาว การคุมขาว และเกมรับภายใต้ความกดดัน',
+                            'วิเคราะห์เกมและจุดอ่อนของผู้เล่นได้รวดเร็ว แม่นยำ และตรงประเด็น'
+                        ],
+                        axis2: [
+                            'มีหลักสูตรหลายระดับและระบบติดตามผลผู้เรียนที่ชัดเจน',
+                            'มีชั่วโมงสอน ฟีดแบ็ก และตัวตนที่เป็นที่รู้จักและน่าเชื่อถือ'
+                        ]
+                    },
+                    5: {
+                        title: 'โค้ชสนุกเกอร์มืออาชีพและระบบสอนที่ยั่งยืน',
+                        desc: 'เป้าหมาย: ถ่ายทอดได้ครบทั้งเทคนิค แท็กติก และจิตวิทยาการแข่งขัน พร้อมระบบการสอนที่ยั่งยืนและทำซ้ำได้จริง',
+                        months: {
+                            1: ['เดินหน้าระบบการสอนและหลักสูตรมาตรฐานเต็มรูปแบบ', 'รักษามาตรฐานการซ้อมและสาธิตช็อตอย่างสม่ำเสมอ', 'วางแผนการพัฒนาผู้เรียนรายบุคคลอย่างเป็นระบบ', 'บันทึกข้อมูลรายเดือน'],
+                            2: ['ถ่ายทอดเทคนิค แท็กติก และจิตวิทยาการแข่งขันครบทุกมิติ', 'ติดตามผลผู้เรียนต่อเนื่องและปรับแผนตามความก้าวหน้า', 'ลงซ้อมหรือแมตช์เพื่อรักษามาตรฐานฝีมือ', 'สรุปผลการทำงาน'],
+                            3: ['พัฒนาสื่อและแบบฝึกหัดให้เป็นมาตรฐานของตัวเอง', 'รักษาความสม่ำเสมอของชั่วโมงสอนและคุณภาพผู้เรียน', 'แลกเปลี่ยนองค์ความรู้ในวงการสนุกเกอร์', 'ประเมินไตรมาสแรก'],
+                            4: ['โค้ชผู้เรียนที่ต้องการยกระดับสู่การแข่งขันจริง', 'วิเคราะห์จุดแข็งจุดอ่อนและวางแผนระยะยาวให้ผู้เรียน', 'รักษาความพร้อมทางร่างกายและสมาธิ', 'จดบันทึกบทเรียน'],
+                            5: ['ประเมินประสิทธิภาพของระบบการสอนครึ่งปีแรก', 'ปรับปรุงจุดที่ยังพัฒนาได้อีกให้ดียิ่งขึ้น', 'คงวินัยการซ้อมและแบ่งปันความรู้ต่อเนื่อง', 'สรุปผลครึ่งปี'],
+                            6: ['ประเมินภาพรวมครึ่งปีที่ 5 ทั้งด้านฝีมือและระบบโค้ช', 'อัปเดตแบบฝึกหัดและแนวทางการสอน', 'วางแผนครึ่งปีหลัง', 'จดสถิติประจำเดือน'],
+                            7: ['เน้นการสร้างผลลัพธ์ที่ยั่งยืนให้ผู้เรียนแต่ละคน', 'ปรับแผนการโค้ชให้เหมาะกับบริบทการแข่งขันจริง', 'รักษามาตรฐานการสาธิตและการคุมขาว', 'เก็บผลตอบรับผู้เรียน'],
+                            8: ['บริหารจัดการเวลาและระบบการทำงานให้ยั่งยืน', 'ทบทวนสถิติพัฒนาการของผู้เรียนและของตัวเอง', 'รักษาสมดุลระหว่างงานโค้ชและการซ้อม', 'ประเมินผลรายเดือน'],
+                            9: ['ประเมินผลลัพธ์ไตรมาสที่ 3 และปรับจุดเน้น', 'ต่อยอดเครือข่ายและโอกาสในสายงานโค้ช', 'สรุปข้อมูลสำคัญ', 'วางแผนช่วงปลายปี'],
+                            10: ['ทบทวนหลักสูตรและคลังแบบฝึกหัดทั้งหมด', 'เตรียมความพร้อมสำหรับการเติบโตในระยะยาว', 'รักษามาตรฐานการเล่นและโค้ชชิ่ง', 'จดบันทึกแผนงาน'],
+                            11: ['สรุปผลลัพธ์ตลอดปีที่ 5 และเส้นทาง 5 ปี', 'ประเมินความสำเร็จเทียบกับเป้าหมายโค้ชมืออาชีพ', 'วางแผนก้าวต่อไปอย่างมั่นคง', 'จัดทำบทสรุปส่วนตัว'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 5 ให้ครบทุกข้อ', 'ฉลองความสำเร็จของเส้นทาง 5 ปี', 'ตั้งเป้าหมายบทใหม่ในฐานะโค้ชสนุกเกอร์', 'เริ่มรอบการพัฒนาอย่างยั่งยืน']
+                        },
+                        axis1: [
+                            'รักษาสมรรถภาพและมาตรฐานการสาธิตช็อตได้ชัดเจน แม่นยำ และน่าเชื่อถือ',
+                            'เข้าใจบริบทการแข่งขันและการพัฒนาผู้เล่นในระยะยาวอย่างรอบด้าน'
+                        ],
+                        axis2: [
+                            'มีระบบการสอน แผนการฝึก และแนวทางติดตามผลผู้เรียนที่ทำซ้ำได้จริง',
+                            'เป็นที่ยอมรับในฐานะโค้ชที่ช่วยให้ผู้เรียนพัฒนาฝีมือและรักกีฬานี้ได้อย่างยั่งยืน'
+                        ]
+                    }
+                }
+            },
+            intermediate: {
+                label: 'ระดับกลาง / เล่นประจำ',
+                years: {
+                    1: {
+                        title: 'ยกระดับความแม่นยำ คุมขาวละเอียด และสร้างระบบวิเคราะห์เกม',
+                        desc: 'เป้าหมาย: ขัดเกลาจุดบอดของกลไก การคุมขาว และเกมรับ พร้อมเริ่มจัดระบบบันทึกสถิติและแนวทางสอน',
+                        months: {
+                            1: ['ตรวจสอบความสม่ำเสมอของกลไกในลูกระยะยาวและลูกที่ต้องใช้แรงส่ง', 'ซ้อมคุมขาวให้อยู่ในโซนทำแต้มแบบแม่นยำขึ้น', 'ลดการพลาดลูกง่ายจากความประมาทหรือเร่งจังหวะ', 'เริ่มบันทึกเบรกสูงสุด ความแม่นยำ และจุดพลาดทุกเซสชัน'],
+                            2: ['ซ้อมการต่อเบรก 25–40+ แต้มและการวางขาวเข้าเหลี่ยมลูกสี', 'ฝึกวางแผนตำแหน่งขาวล่วงหน้า 2 ช็อตในทุกภารกิจ', 'ซ้อมเกมรับและ Safety เพื่อตัดโอกาสคู่แข่ง', 'วิเคราะห์จุดอ่อนหลักจากสมุดบันทึก'],
+                            3: ['ซ้อมแก้สนุ๊กยากและประเมินความคุ้มค่าของช็อตบุก/เซฟ', 'ฝึกการเล่นภายใต้ความกดดันและจำกัดเวลาคิด', 'ลงแข่งหรือแมตช์จริงเพื่อทดสอบความเสถียร', 'สรุปผลไตรมาสแรก'],
+                            4: ['ซ้อมลูกยาวและลูกชิ่งเพื่อเพิ่มความมั่นใจในเกมเปิดและเกมแก้', 'ฝึกปรับแรงแทงให้เข้ากับความเร็วของโต๊ะและลูกบอล', 'เริ่มสังเกตและวิเคราะห์จุดผิดพลาดของคู่ซ้อม/ผู้เล่นอื่น', 'จดสถิติเบรกและความแม่นยำรายเดือน'],
+                            5: ['ซ้อมการเปิดกลุ่มลูกแดงและการคุมขาวในโซนกลางโต๊ะ', 'ฝึกฟื้นฟูสมาธิหลังพลาดช็อตสำคัญในเฟรม', 'ทดลองอธิบายเทคนิคการคุมขาวให้ผู้เล่นระดับเริ่มต้น-กลางฟัง', 'จดคำถามและจุดที่ผู้ฟังสงสัย'],
+                            6: ['ประเมินพัฒนาการครึ่งปีแรกเทียบกับเป้าหมาย', 'ปรับแบบฝึกหัดให้เจาะจุดอ่อนที่ยังค้างอยู่', 'เริ่มจัดหมวดหมู่แบบฝึกหัดตามทักษะ', 'สรุปผลครึ่งปีแรก'],
+                            7: ['ซ้อมการทำเบรกต่อเนื่องและการเลือกช็อตปิดเฟรม', 'ฝึกวางเกมรับเชิงรุกในสถานการณ์แต้มสูสี', 'ลงแมตช์จริงและจดบันทึกการตัดสินใจในช็อตสำคัญ', 'ประเมินความนิ่ง'],
+                            8: ['ซ้อมแก้ปัญหาเมื่อมุมแทงไม่เปิดหรือลูกขาวติดชิ่ง', 'ฝึกการควบคุมจังหวะเกมและบริหารอารมณ์', 'ทดลองชี้จุดปรับแก้สั้นๆ ให้เพื่อนร่วมซ้อมอย่างตรงจุด', 'เก็บฟีดแบ็กการสื่อสาร'],
+                            9: ['ซ้อมแมตช์จำลองต่อเนื่องหลายเฟรมเพื่อดูความอึด', 'ฝึกปรับตัวในสภาพโต๊ะที่แตกต่างกันอย่างรวดเร็ว', 'ทบทวนสมุดบันทึกเพื่อหาจุดที่ต้องแก้ซ้ำ', 'สรุปไตรมาสที่ 3'],
+                            10: ['เริ่มร่างโครงสร้างการสอนพื้นฐานและระดับกลาง', 'จัดลำดับหัวข้อฝึกซ้อมให้เป็นขั้นเป็นตอน', 'ซ้อมยกระดับความแม่นยำและการคุมขาวของตัวเอง', 'จดบันทึกแผนการสอน'],
+                            11: ['เจาะจุดบอดที่เหลืออยู่ก่อนปิดปี', 'ซ้อมทบทวนแท็กติกและการรับมือแรงกดดัน', 'สรุปสถิติเบรกและความแม่นยำตลอดปี', 'เตรียมประเมินเช็คพอยท์ปีที่ 1'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 1 ให้ครบทุกข้อ', 'สรุปบทเรียนสำคัญจากการซ้อมตลอดปี', 'วางเป้าหมายยกระดับเบรกและการสอนในปีที่ 2', 'ปิดปีที่ 1']
+                        },
+                        axis1: [
+                            'รักษามาตรฐานกลไกและความแม่นยำในระยะกลาง-ยาวได้ดีขึ้น ลดอาการแกว่ง',
+                            'คุมตำแหน่งลูกขาวและเล่นเกมรับ/แก้สนุ๊กได้อย่างมีเป้าหมายชัดเจน',
+                            'ทำเบรก 30–40+ แต้มได้และวิเคราะห์จุดพลาดของตัวเองได้เป็นระบบ'
+                        ],
+                        axis2: [
+                            'มีสมุดบันทึกสถิติที่สะท้อนพัฒนาการและจุดอ่อนได้ชัดเจน',
+                            'เริ่มจัดหมวดหมู่แบบฝึกหัดและอธิบายหลักการให้ผู้เล่นอื่นเข้าใจง่าย'
+                        ]
+                    },
+                    2: {
+                        title: 'ต่อยอดเบรกสูง แท็กติกการแข่งขัน และทดลองสอนจริง',
+                        desc: 'เป้าหมาย: ทำเบรก 40–50+ แต้มได้บ่อยขึ้น วางแท็กติกได้เฉียบคม และทดลองสอนผู้เรียนจริงอย่างเป็นระบบ',
+                        months: {
+                            1: ['ซ้อมเบรก 40–50+ แต้มและการวางขาวเพื่อคุมลำดับลูกสี', 'ฝึกวางแผนการเล่นล่วงหน้า 2–3 ช็อต', 'ซ้อมเกมรับเพื่อบีบให้คู่แข่งแทงยาก', 'จดสถิติเบรกและความแม่นยำ'],
+                            2: ['ทดลองสอนผู้เรียนจริงตามโครงสร้างที่วางไว้', 'สังเกตจุดติดขัดของผู้เรียนและปรับวิธีสอนให้เหมาะกับแต่ละคน', 'ลงแข่งหรือซ้อมหนักเพื่อรักษามาตรฐานฝีมือ', 'บันทึกเคสการสอน'],
+                            3: ['ซ้อมลูกยาวและลูกชิ่งภายใต้สถานการณ์กดดัน', 'ฝึกการเลือกช็อตอย่างมีวินัยในเฟรมที่แต้มสูสี', 'พัฒนาแบบฝึกหัดแยกตามจุดอ่อนของผู้เรียน', 'ประเมินไตรมาสแรก'],
+                            4: ['ซ้อมการแก้สนุ๊กยากและวางลูกขาวเซฟละเอียด', 'ฝึกฟื้นฟูสมาธิอย่างรวดเร็วหลังเสียแต้ม', 'เก็บชั่วโมงการทดลองสอนและจดฟีดแบ็ก', 'สรุปจุดปรับปรุง'],
+                            5: ['ซ้อมบนโต๊ะหลากหลายสภาพและปรับแรงส่งได้แม่นยำ', 'ฝึกวิเคราะห์เกมและจุดอ่อนของคู่แข่ง/ผู้เรียน', 'ปรับปรุงวิธีอธิบายให้กระชับและเห็นภาพชัด', 'สรุปผลครึ่งปีแรก'],
+                            6: ['ประเมินผลการซ้อมและการทดลองสอนครึ่งปีแรก', 'ปรับแผนครึ่งปีหลังให้สอดคล้องกับเป้าหมาย', 'ซ้อมเบรกและแท็กติกต่อเนื่อง', 'จดสถิติประจำเดือน'],
+                            7: ['ซ้อมการต่อเบรกในสถานการณ์ที่ต้องแก้กลุ่มลูก', 'ฝึกวางแผนแท็กติกเมื่อเป็นฝ่ายตามหลัง', 'ขยายการทดลองสอนและออกแบบแบบฝึกหัดเฉพาะจุด', 'เก็บผลตอบรับผู้เรียน'],
+                            8: ['ลงแมตช์แข่งขันจริงเพื่อทดสอบความต่อเนื่องของเกม', 'ฝึกการถ่ายทอดวิธีคิดและจังหวะการเล่นให้ผู้เรียน', 'ทบทวนจุดอ่อนของตัวเองจากสมุดบันทึก', 'ประเมินผลรายเดือน'],
+                            9: ['ซ้อมสถานการณ์กดดันสูงและการปิดเฟรมอย่างเด็ดขาด', 'ปรับปรุงหลักสูตรทดลองสอนให้เป็นระบบยิ่งขึ้น', 'สรุปสถิติการซ้อมและการสอน', 'สรุปไตรมาสที่ 3'],
+                            10: ['เริ่มสร้างตัวตนและแชร์ความรู้ด้านสนุกเกอร์อย่างสม่ำเสมอ', 'ทบทวนกลไกการแทงของตัวเองเพื่อไม่ให้เสียจังหวะ', 'ประเมินพัฒนาการของผู้เรียนที่สอน', 'วางแผนปลายปี'],
+                            11: ['เจาะจุดที่ยังต้องยกระดับก่อนเข้าสู่ปีที่ 3', 'ซ้อมแมตช์จำลองและทบทวนแท็กติกสำคัญ', 'สรุปผลงานตลอดปีที่ 2', 'เตรียมประเมินเช็คพอยท์'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 2 ให้ครบทุกข้อ', 'สรุปบทเรียนจากการสอนและลงสนามแข่ง', 'วางเป้าหมายสู่ปีที่ 3 ด้านเบรกและระบบการสอน', 'ปิดปีที่ 2']
+                        },
+                        axis1: [
+                            'ทำเบรก 40–50+ แต้มได้เป็นระยะ และวางแผนการเล่นล่วงหน้าได้หลายช็อต',
+                            'เล่นเกมรับ แก้สนุ๊ก และจัดการความกดดันในแมตช์จริงได้ดีขึ้น',
+                            'วิเคราะห์เกมและจุดอ่อนของผู้เล่นได้รวดเร็วและตรงประเด็น'
+                        ],
+                        axis2: [
+                            'มีโครงสร้างการสอนและคลังแบบฝึกหัดที่ทดลองใช้กับผู้เรียนจริงแล้ว',
+                            'ปรับวิธีอธิบายให้เหมาะกับผู้เรียนแต่ละคนและเริ่มสร้างตัวตนได้'
+                        ]
+                    },
+                    3: {
+                        title: 'ยกระดับมาตรฐานโค้ชและระบบการสอนหลายระดับ',
+                        desc: 'เป้าหมาย: มีหลักสูตรหลายระดับ เก็บชั่วโมงสอนจริงจัง และรักษามาตรฐานการเล่นและสาธิตในระดับสูง',
+                        months: {
+                            1: ['จัดทำหลักสูตรสอนระดับเริ่มต้น กลาง และพัฒนาเบรก/แท็กติก', 'กำหนดเกณฑ์ประเมินและติดตามผลผู้เรียนอย่างเป็นระบบ', 'รักษามาตรฐานการซ้อมและเบรกของตัวเอง', 'บันทึกข้อมูลรายเดือน'],
+                            2: ['สอนการคุมขาวขั้นสูง การวางแผนเฟรม และการเลือกช็อต', 'ออกแบบแบบฝึกหัดเฉพาะบุคคลให้ผู้เรียนแต่ละคน', 'ลงแข่งหรือซ้อมหนักเพื่อรักษาความคม', 'ประเมินผลผู้เรียน'],
+                            3: ['สร้างความสม่ำเสมอของคอนเทนต์และตัวตนในวงการ', 'เก็บชั่วโมงสอนและรวบรวมฟีดแบ็กอย่างต่อเนื่อง', 'ปรับปรุงสื่อและแบบฝึกหัดให้ชัดเจนขึ้น', 'สรุปไตรมาสแรก'],
+                            4: ['ซ้อมแท็กติกและสถานการณ์กดดันสูงในเกมจริง', 'ฝึกสอนการรับมืออารมณ์และสมาธิระหว่างการแข่งขัน', 'วิเคราะห์จุดแข็งจุดอ่อนของระบบการสอน', 'จดบันทึกเคสการสอน'],
+                            5: ['ประเมินผลการพัฒนาของผู้เรียนในช่วงครึ่งปีแรก', 'ทบทวนและปรับปรุงหลักสูตรตามข้อมูลจริง', 'คงวินัยการซ้อมส่วนตัว 4 วัน/สัปดาห์', 'สรุปผลครึ่งปี'],
+                            6: ['ประเมินมาตรฐานการสอนของตัวเองเทียบกับเป้าหมาย', 'วางแผนขยายระบบการสอนและกลุ่มผู้เรียน', 'ซ้อมทบทวนกลไกและเบรกต่อเนื่อง', 'จดสถิติประจำเดือน'],
+                            7: ['เน้นการโค้ชผู้เรียนที่ลงสนามแข่งขันจริง', 'ฝึกวางแผนการซ้อมและแก้เกมเฉพาะหน้าให้ผู้เรียน', 'จัดคลาสหรือเวิร์กช็อปเฉพาะหัวข้อ', 'เก็บผลตอบรับผู้เรียน'],
+                            8: ['พัฒนาการสื่อสารและการโค้ชในสถานการณ์กดดัน', 'ทบทวนสถิติการสอนและพัฒนาการของผู้เรียน', 'รักษาความสม่ำเสมอในการซ้อมของตัวเอง', 'ประเมินผลรายเดือน'],
+                            9: ['ปรับปรุงระบบติดตามผลและประเมินผลผู้เรียน', 'แลกเปลี่ยนประสบการณ์กับคนในวงการสนุกเกอร์', 'สรุปผลไตรมาสที่ 3', 'วางแผนปลายปี'],
+                            10: ['ยกระดับคุณภาพการสอนและมาตรฐานการดูแลผู้เรียน', 'ทบทวนคลังแบบฝึกหัดและคู่มือทั้งหมด', 'ซ้อมรักษามาตรฐานการเล่นและสาธิต', 'จดบันทึกแผนงาน'],
+                            11: ['สรุปชั่วโมงสอนและพัฒนาการของผู้เรียนตลอดปี', 'ประเมินจุดที่ควรยกระดับในปีที่ 4', 'วางแผนระบบการสอนระยะยาว', 'เตรียมประเมินเช็คพอยท์'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 3 ให้ครบทุกข้อ', 'สรุปบทเรียนสำคัญจากการสอนและสร้างตัวตน', 'วางเป้าหมายสู่ปีที่ 4', 'ปิดปีที่ 3']
+                        },
+                        axis1: [
+                            'รักษามาตรฐานการเล่นเกมบุก เกมรับ และการคุมขาวในระดับสูงได้อย่างสม่ำเสมอ',
+                            'วิเคราะห์เกมและจุดอ่อนของคู่แข่งหรือผู้เรียนได้รวดเร็วและแม่นยำ'
+                        ],
+                        axis2: [
+                            'มีหลักสูตรหลายระดับและระบบติดตามผลผู้เรียนที่ชัดเจน',
+                            'มีชั่วโมงสอน ฟีดแบ็ก และตัวตนที่เป็นที่รู้จักและน่าเชื่อถือ'
+                        ]
+                    },
+                    4: {
+                        title: 'โค้ชเชี่ยวชาญเฉพาะทางและการขยายผลอย่างเป็นระบบ',
+                        desc: 'เป้าหมาย: ถ่ายทอดได้ครบทั้งเทคนิค แท็กติก และจิตวิทยาการแข่งขัน พร้อมระบบการสอนที่ยั่งยืน',
+                        months: {
+                            1: ['ยกระดับระบบการสอนให้ครอบคลุมทั้งเทคนิค แท็กติก และจิตวิทยา', 'วางแผนการพัฒนาผู้เรียนระยะยาวแบบวัดผลได้', 'รักษามาตรฐานการซ้อมและสาธิตของตัวเอง', 'บันทึกข้อมูลรายเดือน'],
+                            2: ['โค้ชผู้เรียนที่ต้องการยกระดับเบรกและการแข่งขันจริง', 'ออกแบบแผนการซ้อมและวิเคราะห์แมตช์ให้ผู้เรียน', 'รักษาความพร้อมและทักษะการเล่นของตัวเอง', 'สรุปผลการทำงาน'],
+                            3: ['พัฒนาคู่มือ แบบฝึกหัด และสื่อการสอนที่เป็นมาตรฐาน', 'รักษาความสม่ำเสมอของชั่วโมงสอนและคุณภาพผู้เรียน', 'สร้างเครือข่ายและความน่าเชื่อถือในวงการ', 'ประเมินไตรมาสแรก'],
+                            4: ['เจาะลึกการแก้ปัญหาเฉพาะหน้าและการบริหารเกมในเฟรม', 'ฝึกถ่ายทอดแนวคิดเชิงกลยุทธ์ให้เข้าใจง่าย', 'ติดตามผลผู้เรียนต่อเนื่องและปรับแผน', 'จดบันทึกบทเรียน'],
+                            5: ['ประเมินประสิทธิภาพของระบบการสอนครึ่งปีแรก', 'ปรับปรุงจุดที่ยังพัฒนาได้อีกให้ดียิ่งขึ้น', 'คงวินัยการซ้อมและแบ่งปันความรู้ต่อเนื่อง', 'สรุปผลครึ่งปี'],
+                            6: ['ประเมินภาพรวมครึ่งปีเทียบกับเป้าหมายโค้ช', 'อัปเดตแบบฝึกหัดและแนวทางการสอน', 'วางแผนครึ่งปีหลัง', 'จดสถิติประจำเดือน'],
+                            7: ['เน้นการสร้างผลลัพธ์ที่ยั่งยืนให้ผู้เรียนแต่ละคน', 'ปรับแผนการโค้ชให้เหมาะกับบริบทการแข่งขันจริง', 'รักษามาตรฐานการสาธิตและการคุมขาว', 'เก็บผลตอบรับผู้เรียน'],
+                            8: ['บริหารจัดการเวลาและระบบการทำงานให้ยั่งยืน', 'ทบทวนสถิติพัฒนาการของผู้เรียนและของตัวเอง', 'รักษาสมดุลระหว่างงานโค้ชและการซ้อม', 'ประเมินผลรายเดือน'],
+                            9: ['ประเมินผลลัพธ์ไตรมาสที่ 3 และปรับจุดเน้น', 'ต่อยอดโอกาสและความร่วมมือในสายงานโค้ช', 'สรุปข้อมูลสำคัญ', 'วางแผนช่วงปลายปี'],
+                            10: ['ทบทวนหลักสูตรและคลังแบบฝึกหัดทั้งหมด', 'เตรียมความพร้อมสำหรับการเติบโตในระยะยาว', 'รักษามาตรฐานการเล่นและโค้ชชิ่ง', 'จดบันทึกแผนงาน'],
+                            11: ['สรุปผลลัพธ์ตลอดปีที่ 4', 'ประเมินความสำเร็จเทียบกับเป้าหมาย', 'วางแผนก้าวสู่ปีที่ 5', 'จัดทำบทสรุปส่วนตัว'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 4 ให้ครบทุกข้อ', 'สรุปบทเรียนสำคัญตลอดปี', 'วางเป้าหมายสู่ปีที่ 5', 'ปิดปีที่ 4']
+                        },
+                        axis1: [
+                            'เล่นและสาธิตช็อตได้ชัดเจน แม่นยำ และน่าเชื่อถือในทุกสถานการณ์',
+                            'เข้าใจบริบทการแข่งขันและการพัฒนาผู้เล่นในระยะยาวอย่างรอบด้าน'
+                        ],
+                        axis2: [
+                            'มีระบบการสอน แผนการฝึก และแนวทางติดตามผลผู้เรียนที่ทำซ้ำได้จริง',
+                            'มีมาตรฐานการโค้ชที่ชัดเจนและสร้างผลลัพธ์ให้ผู้เรียนได้จริง'
+                        ]
+                    },
+                    5: {
+                        title: 'โค้ชสนุกเกอร์มืออาชีพและระบบสอนที่ยั่งยืน',
+                        desc: 'เป้าหมาย: เป็นโค้ชที่ถ่ายทอดได้ครบเครื่อง มีระบบการสอนที่ยั่งยืน และเติบโตในสายงานได้อย่างมั่นคง',
+                        months: {
+                            1: ['เดินหน้าระบบการสอนและหลักสูตรมาตรฐานเต็มรูปแบบ', 'รักษามาตรฐานการซ้อมและสาธิตช็อตอย่างสม่ำเสมอ', 'วางแผนการพัฒนาผู้เรียนรายบุคคลอย่างเป็นระบบ', 'บันทึกข้อมูลรายเดือน'],
+                            2: ['ถ่ายทอดเทคนิค แท็กติก และจิตวิทยาการแข่งขันครบทุกมิติ', 'ติดตามผลผู้เรียนต่อเนื่องและปรับแผนตามความก้าวหน้า', 'ลงซ้อมหรือแมตช์เพื่อรักษามาตรฐานฝีมือ', 'สรุปผลการทำงาน'],
+                            3: ['พัฒนาสื่อและแบบฝึกหัดให้เป็นมาตรฐานของตัวเอง', 'รักษาความสม่ำเสมอของชั่วโมงสอนและคุณภาพผู้เรียน', 'แลกเปลี่ยนองค์ความรู้ในวงการสนุกเกอร์', 'ประเมินไตรมาสแรก'],
+                            4: ['โค้ชผู้เรียนที่ต้องการยกระดับสู่การแข่งขันจริง', 'วิเคราะห์จุดแข็งจุดอ่อนและวางแผนระยะยาวให้ผู้เรียน', 'รักษาความพร้อมทางร่างกายและสมาธิ', 'จดบันทึกบทเรียน'],
+                            5: ['ประเมินประสิทธิภาพของระบบการสอนครึ่งปีแรก', 'ปรับปรุงจุดที่ยังพัฒนาได้อีกให้ดียิ่งขึ้น', 'คงวินัยการซ้อมและแบ่งปันความรู้ต่อเนื่อง', 'สรุปผลครึ่งปี'],
+                            6: ['ประเมินภาพรวมครึ่งปีที่ 5 ทั้งด้านฝีมือและระบบโค้ช', 'อัปเดตแบบฝึกหัดและแนวทางการสอน', 'วางแผนครึ่งปีหลัง', 'จดสถิติประจำเดือน'],
+                            7: ['เน้นการสร้างผลลัพธ์ที่ยั่งยืนให้ผู้เรียนแต่ละคน', 'ปรับแผนการโค้ชให้เหมาะกับบริบทการแข่งขันจริง', 'รักษามาตรฐานการสาธิตและการคุมขาว', 'เก็บผลตอบรับผู้เรียน'],
+                            8: ['บริหารจัดการเวลาและระบบการทำงานให้ยั่งยืน', 'ทบทวนสถิติพัฒนาการของผู้เรียนและของตัวเอง', 'รักษาสมดุลระหว่างงานโค้ชและการซ้อม', 'ประเมินผลรายเดือน'],
+                            9: ['ประเมินผลลัพธ์ไตรมาสที่ 3 และปรับจุดเน้น', 'ต่อยอดเครือข่ายและโอกาสในสายงานโค้ช', 'สรุปข้อมูลสำคัญ', 'วางแผนช่วงปลายปี'],
+                            10: ['ทบทวนหลักสูตรและคลังแบบฝึกหัดทั้งหมด', 'เตรียมความพร้อมสำหรับการเติบโตในระยะยาว', 'รักษามาตรฐานการเล่นและโค้ชชิ่ง', 'จดบันทึกแผนงาน'],
+                            11: ['สรุปผลลัพธ์ตลอดปีที่ 5 และเส้นทาง 5 ปี', 'ประเมินความสำเร็จเทียบกับเป้าหมายโค้ชมืออาชีพ', 'วางแผนก้าวต่อไปอย่างมั่นคง', 'จัดทำบทสรุปส่วนตัว'],
+                            12: ['ทบทวนเช็คพอยท์ปีที่ 5 ให้ครบทุกข้อ', 'ฉลองความสำเร็จของเส้นทาง 5 ปี', 'ตั้งเป้าหมายบทใหม่ในฐานะโค้ชสนุกเกอร์', 'เริ่มรอบการพัฒนาอย่างยั่งยืน']
+                        },
+                        axis1: [
+                            'รักษาสมรรถภาพและมาตรฐานการสาธิตช็อตได้ชัดเจน แม่นยำ และน่าเชื่อถือ',
+                            'เข้าใจบริบทการแข่งขันและการพัฒนาผู้เล่นในระยะยาวอย่างรอบด้าน'
+                        ],
+                        axis2: [
+                            'มีระบบการสอน แผนการฝึก และแนวทางติดตามผลผู้เรียนที่ทำซ้ำได้จริง',
+                            'เป็นที่ยอมรับในฐานะโค้ชที่ช่วยให้ผู้เรียนพัฒนาฝีมือและรักกีฬานี้ได้อย่างยั่งยืน'
+                        ]
+                    }
+                }
+            }
+        };
+
+        const DEFAULT_WEEKLY_DAYS = [
+            {
+                dayIndex: 1,
+                title: 'วันที่ 1: กลไก & ลูกตรง',
+                subtitle: '60 นาที • วอร์มกล้ามเนื้อ 10 นาที + ซ้อมกลไก 50 นาที',
+                focus: 'ยืนแทงนิ่ง คิวตรง ไม่ส่าย และไม่เงยหน้าก่อนลูกขาวกระทบเป้า',
+                tasks: [
+                    'วอร์มร่างกาย ยืดไหล่-ข้อมือ และแทงลูกขาวเปล่าให้เส้นคิวตรง (10 นาที)',
+                    'แทงลูกแดงตรงระยะสั้น-กลาง 30 ลูก เน้นโฟกัสจุดกระทบและค้างคิว (20 นาที)',
+                    'แทงลูกตรงระยะยาวเข้าหลุม 20 ลูก เช็กอาการเงยหน้าหรือเบี้ยวท้ายคิว (20 นาที)',
+                    'บันทึกจุดที่คิวเบี้ยวหรือลูกแฉลบลงสมุดซ้อม (10 นาที)'
+                ]
+            },
+            {
+                dayIndex: 2,
+                title: 'วันที่ 2: เหลี่ยม & คุมขาว',
+                subtitle: '60 นาที • อ่านมุมตัด + คุมแรงส่งลูกขาว',
+                focus: 'เข้าใจจุดเล็งตามเหลี่ยมตัดและกำหนดตำแหน่งหยุด/เดินของลูกขาว',
+                tasks: [
+                    'ซ้อมเหลี่ยมตัด 15–30 องศา เป้าหมายเข้าหลุม + คุมขาวให้อยู่โซนกลางโต๊ะ (20 นาที)',
+                    'ซ้อม Follow (แทงเดินหน้า) และ Stun (หยุดขาว) บนเส้นตรง 3 ช่วงระยะ (20 นาที)',
+                    'ซ้อม Draw (สกรูถอย) โดยเน้นความนุ่มนวลของจังหวะคิว ไม่กระชาก (10 นาที)',
+                    'ทบทวนลูกที่คุมขาวหลุดตำแหน่งและจดสาเหตุ (10 นาที)'
+                ]
+            },
+            {
+                dayIndex: 3,
+                title: 'วันที่ 3: เกมรับ & แก้สนุ๊ก',
+                subtitle: '60 นาที • เซฟตีพื้นฐาน + ทางออกลูกสนุ๊ก',
+                focus: 'เลือกช็อตปลอดภัยเมื่อโอกาสทำแต้มไม่เปิด และหาทางออกอย่างมีเหตุผล',
+                tasks: [
+                    'ซ้อมวางลูกขาวหลังลูกสี/ชิ่งเพื่อตัดโอกาสคู่แข่งทำแต้ม (20 นาที)',
+                    'ซ้อมแก้ลูกสนุ๊กพื้นฐาน (ชิ่งเดียว / สองชิ่ง / เฉือนบาง) เน้นไม่ฟาวล์และไม่เปิดโอกาส (20 นาที)',
+                    'ฝึกประเมินสถานการณ์ว่าเมื่อไหร่ควรบุก เมื่อไหร่ควรเซฟ (10 นาที)',
+                    'สรุปช็อตเซฟที่พลาดและวางแผนแก้ในสัปดาห์ถัดไป (10 นาที)'
+                ]
+            },
+            {
+                dayIndex: 4,
+                title: 'วันที่ 4: แข่งจริง & เก็บสี',
+                subtitle: '60 นาที • จำลองสถานการณ์จริง + เก็บแต้มต่อเนื่อง',
+                focus: 'เชื่อมโยงทุกทักษะเข้าด้วยกันภายใต้กติกาและจังหวะการเล่นจริง',
+                tasks: [
+                    'ซ้อมเก็บลูกสี (เหลือง-ดำ) ตามลำดับ เพื่อฝึกคุมขาวและโฟกัสต่อเนื่อง (15 นาที)',
+                    'เล่นเฟรมจำลองหรือจับเวลาคิดช็อต เพื่อฝึกความนิ่งเมื่อมีเดิมพัน/แต้มตาม (30 นาที)',
+                    'จดสถิติเบรกสูงสุด จำนวนครั้งที่พลาด และจุดอ่อนที่โผล่ตอนแข่งจริง (15 นาที)'
+                ]
+            },
+            {
+                dayIndex: 5,
+                title: 'วันที่ 5 (เสริม): เจาะจุดบอดเฉพาะทาง',
+                subtitle: '60 นาที • แก้จุดอ่อนจากสมุดบันทึกสัปดาห์นี้',
+                focus: 'เจาะเฉพาะทักษะที่พลาดบ่อยที่สุดจาก 4 วันแรก',
+                tasks: [
+                    'เลือกหัวข้อที่พลาดบ่อยที่สุดจาก Logbook มาตั้งเป็นโจทย์หลัก (15 นาที)',
+                    'ซ้อมซ้ำเฉพาะจุดด้วยจำนวนลูกที่ชัดเจนและเช็กผลทีละชุด (30 นาที)',
+                    'ถ่ายคลิปสั้นหรือสังเกตมุมคิว/จังหวะปล่อยคิวของตัวเอง (15 นาที)'
+                ]
+            },
+            {
+                dayIndex: 6,
+                title: 'วันที่ 6 (เสริม): แรงกดดัน & คุมลูกขาว',
+                subtitle: '60 นาที • ภารกิจต่อเนื่อง & วางขาวเข้าเหลี่ยม',
+                focus: 'ฝึกความสม่ำเสมอเมื่อต้องทำภารกิจต่อเนื่องหลายลูก',
+                tasks: [
+                    'ซ้อมภารกิจแดง-สี 5–8 ชุด เน้นวางขาวให้ได้มุมแทงลูกถัดไปง่ายขึ้น (25 นาที)',
+                    'ซ้อมลูกยาวหรือลูกชิ่งที่ต้องใช้ความมั่นใจสูง (20 นาที)',
+                    'ประเมินความนิ่งของจังหวะหายใจและก่อนลงแทงทุกช็อต (15 นาที)'
+                ]
+            },
+            {
+                dayIndex: 7,
+                title: 'วันที่ 7 (เสริม): ทบทวนเบา & วางแผนโค้ช',
+                subtitle: '60 นาที • ผ่อนคลายกล้ามเนื้อ + ถอดบทเรียนการสอน',
+                focus: 'รักษาความลื่นไหลของกล้ามเนื้อและฝึกอธิบายหลักการให้คนอื่นเข้าใจ',
+                tasks: [
+                    'แทงทบทวนท่าทางและจังหวะเบาๆ เน้นความผ่อนคลาย ไม่ฝืน (25 นาที)',
+                    'ลองอธิบาย 1 หัวข้อเทคนิคสั้นๆ ออกเสียงเหมือนกำลังสอนมือใหม่ (20 นาที)',
+                    'สรุปภาพรวมสัปดาห์และตั้งเป้า 4 วันของสัปดาห์ถัดไป (15 นาที)'
+                ]
+            }
+        ];
+
+        function getActiveProfile() {
+            return SKILL_PROFILES[state.skillLevel] || SKILL_PROFILES.beginner;
+        }
+
+        function getCheckpointListForProfile() {
+            const profile = getActiveProfile();
+            return [1, 2, 3, 4, 5].map(year => {
+                const yData = profile.years[year] || SKILL_PROFILES.beginner.years[year];
+                return {
+                    year,
+                    title: `ปีที่ ${year}: ${yData.title}`,
+                    axis1: yData.axis1,
+                    axis2: yData.axis2
+                };
+            });
+        }
+
+        function getDefaultState() {
+            const monthlyChecks = {};
+            for (let y = 1; y <= 5; y++) {
+                monthlyChecks[y] = {};
+                for (let m = 1; m <= 12; m++) {
+                    monthlyChecks[y][m] = [false, false, false, false];
+                }
+            }
+            const yearlyChecks = {};
+            for (let y = 1; y <= 5; y++) {
+                const cp = SKILL_PROFILES.beginner.years[y];
+                yearlyChecks[y] = {
+                    axis1: cp.axis1.map(() => false),
+                    axis2: cp.axis2.map(() => false)
+                };
+            }
+            return {
+                skillLevel: 'beginner',
+                selectedYear: 1,
+                selectedMonth: 1,
+                weeklyTargetDays: 4,
+                completedDays: [1, 2, 3, 4].reduce((acc, d) => ({ ...acc, [d]: false }), {}),
+                customWeeklyDays: {},
+                completedWeeksCount: 0,
+                weekHistory: [],
+                monthlyChecks,
+                yearlyChecks,
+                logs: [],
+                geminiApiKey: '',
+                geminiChat: []
+            };
+        }
+
+        let state = loadState();
+        let editingDayIndex = null;
+        let editingDayDraftTasks = [];
+        let performanceChartInstance = null;
+
+        function loadState() {
+            const fallback = getDefaultState();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return {
+                    ...fallback,
+                    ...parsed,
+                    skillLevel: SKILL_PROFILES[parsed.skillLevel] ? parsed.skillLevel : 'beginner',
+                    completedDays: { ...fallback.completedDays, ...(parsed.completedDays || {}) },
+                    customWeeklyDays: parsed.customWeeklyDays || {},
+                    monthlyChecks: { ...fallback.monthlyChecks, ...(parsed.monthlyChecks || {}) },
+                    yearlyChecks: { ...fallback.yearlyChecks, ...(parsed.yearlyChecks || {}) },
+                    weekHistory: Array.isArray(parsed.weekHistory) ? parsed.weekHistory : [],
+                    logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+                    geminiChat: Array.isArray(parsed.geminiChat) ? parsed.geminiChat : []
+                };
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้', 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colorClass = type === 'error'
+                ? 'bg-red-950/95 border-red-500/60 text-red-200'
+                : 'bg-baize-900/95 border-gold-500/60 text-gold-300';
+            toast.className = `border rounded-xl px-4 py-3 text-xs sm:text-sm shadow-xl backdrop-blur-md transition-all duration-300 ${colorClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function openConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok');
+            const cancelBtn = document.getElementById('confirm-cancel');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function toggleRules() {
+            const content = document.getElementById('rules-content');
+            const icon = document.getElementById('rules-toggle-icon');
+            const isHidden = content.classList.contains('hidden');
+            content.classList.toggle('hidden');
+            icon.textContent = isHidden ? 'ซ่อน ▲' : 'แสดง ▼';
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-gold-500', 'text-baize-950', 'font-semibold', 'shadow-md');
+                btn.classList.add('bg-baize-900', 'text-gray-300', 'font-medium', 'border', 'border-emerald-800/50');
+            });
+
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('bg-baize-900', 'text-gray-300', 'font-medium', 'border', 'border-emerald-800/50');
+            activeBtn.classList.add('bg-gold-500', 'text-baize-950', 'font-semibold', 'shadow-md');
+
+            if (tabName === 'logbook') {
+                renderPerformanceChart();
+            }
+        }
+
+        function populateMonthSelect() {
+            const select = document.getElementById('month-select');
+            select.innerHTML = '';
+            for (let m = 1; m <= 12; m++) {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.className = 'bg-baize-900';
+                opt.textContent = `เดือนที่ ${m}`;
+                select.appendChild(opt);
+            }
+            select.value = state.selectedMonth;
+        }
+
+        function getDayConfig(dayIndex) {
+            const base = DEFAULT_WEEKLY_DAYS.find(d => d.dayIndex === dayIndex) || DEFAULT_WEEKLY_DAYS[0];
+            const custom = state.customWeeklyDays[dayIndex] || {};
+            return {
+                dayIndex,
+                title: custom.title || base.title,
+                subtitle: custom.subtitle || base.subtitle,
+                focus: custom.focus || base.focus,
+                tasks: Array.isArray(custom.tasks) && custom.tasks.length > 0 ? custom.tasks : [...base.tasks]
+            };
+        }
+
+        function setWeeklyTargetDays(days) {
+            state.weeklyTargetDays = days;
+            for (let i = 1; i <= 7; i++) {
+                if (state.completedDays[i] === undefined) {
+                    state.completedDays[i] = false;
+                }
+            }
+            saveState();
+            renderAll();
+        }
+
+        function toggleDayCompleted(dayIndex) {
+            state.completedDays[dayIndex] = !state.completedDays[dayIndex];
+            saveState();
+            renderHeaderAndProgress();
+            renderWeeklyTab();
+        }
+
+        function completeAndResetWeek() {
+            const target = state.weeklyTargetDays || 4;
+            let doneCount = 0;
+            for (let d = 1; d <= target; d++) {
+                if (state.completedDays[d]) doneCount++;
+            }
+
+            if (doneCount < target) {
+                openConfirm(
+                    'ยืนยันการปิดสัปดาห์ก่อนครบเป้า',
+                    `สัปดาห์นี้คุณติ๊กครบ ${doneCount}/${target} วัน ต้องการบันทึกประวัติและเริ่มสัปดาห์ใหม่ใช่หรือไม่?`,
+                    () => finalizeWeekReset(doneCount, target)
+                );
+            } else {
+                finalizeWeekReset(doneCount, target);
+            }
+        }
+
+        function finalizeWeekReset(doneCount, target) {
+            state.completedWeeksCount = (state.completedWeeksCount || 0) + 1;
+            state.weekHistory.unshift({
+                weekNumber: state.completedWeeksCount,
+                year: state.selectedYear,
+                month: state.selectedMonth,
+                doneDays: doneCount,
+                targetDays: target,
+                date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })
+            });
+            for (let d = 1; d <= 7; d++) {
+                state.completedDays[d] = false;
+            }
+            saveState();
+            renderAll();
+            showToast(`บันทึกสัปดาห์ที่ ${state.completedWeeksCount} เรียบร้อยแล้ว`);
+        }
+
+        function openEditDayModal(dayIndex) {
+            editingDayIndex = dayIndex;
+            const cfg = getDayConfig(dayIndex);
+            editingDayDraftTasks = [...cfg.tasks];
+
+            document.getElementById('edit-day-modal-title').textContent = `✏️ แก้ไขตาราง • วันที่ ${dayIndex}`;
+            document.getElementById('edit-day-modal-period').textContent = `ปีที่ ${state.selectedYear} • เดือนที่ ${state.selectedMonth}`;
+            document.getElementById('edit-day-title').value = cfg.title;
+            document.getElementById('edit-day-subtitle').value = cfg.subtitle;
+            document.getElementById('edit-day-focus').value = cfg.focus;
+
+            renderEditDayTasksRows();
+
+            const modal = document.getElementById('edit-day-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditDayModal() {
+            const modal = document.getElementById('edit-day-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingDayIndex = null;
+            editingDayDraftTasks = [];
+        }
+
+        function renderEditDayTasksRows() {
+            const container = document.getElementById('edit-day-tasks-list');
+            const summary = document.getElementById('edit-day-summary');
+            summary.textContent = `(${editingDayDraftTasks.length} รายการ)`;
+            container.innerHTML = '';
+
+            editingDayDraftTasks.forEach((taskText, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2';
+                row.innerHTML = `
+                    <span class="text-xs text-emerald-400 w-5 text-right">${idx + 1}.</span>
+                    <input type="text" value="${escapeAttr(taskText)}" oninput="editingDayDraftTasks[${idx}] = this.value" class="flex-1 bg-baize-950 border border-emerald-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-body focus:outline-none focus:border-gold-500">
+                    <button type="button" onclick="removeEditDayTaskRow(${idx})" class="px-2.5 py-2 rounded-xl bg-baize-950 hover:bg-red-950 text-gray-400 hover:text-red-300 border border-emerald-800/50 text-xs transition" title="ลบรายการ">✕</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function addEditDayTaskRow() {
+            editingDayDraftTasks.push('');
+            renderEditDayTasksRows();
+        }
+
+        function removeEditDayTaskRow(idx) {
+            if (editingDayDraftTasks.length <= 1) {
+                showToast('ควรมีรายการฝึกซ้อมอย่างน้อย 1 รายการ', 'error');
+                return;
+            }
+            editingDayDraftTasks.splice(idx, 1);
+            renderEditDayTasksRows();
+        }
+
+        function resetCurrentEditingDay() {
+            if (editingDayIndex === null) return;
+            delete state.customWeeklyDays[editingDayIndex];
+            saveState();
+            renderWeeklyTab();
+            openEditDayModal(editingDayIndex);
+            showToast('คืนค่าเริ่มต้นของวันนี้เรียบร้อยแล้ว');
+        }
+
+        function saveEditDayModal() {
+            if (editingDayIndex === null) return;
+            const cleanedTasks = editingDayDraftTasks.map(t => t.trim()).filter(Boolean);
+            if (cleanedTasks.length === 0) {
+                showToast('กรุณาใส่รายการฝึกซ้อมอย่างน้อย 1 รายการ', 'error');
+                return;
+            }
+
+            state.customWeeklyDays[editingDayIndex] = {
+                title: document.getElementById('edit-day-title').value.trim() || `วันที่ ${editingDayIndex}`,
+                subtitle: document.getElementById('edit-day-subtitle').value.trim() || '60 นาที',
+                focus: document.getElementById('edit-day-focus').value.trim() || '',
+                tasks: cleanedTasks
+            };
+
+            saveState();
+            renderWeeklyTab();
+            closeEditDayModal();
+            showToast('บันทึกตารางฝึกซ้อมเรียบร้อยแล้ว');
+        }
+
+        function renderWeeklyTab() {
+            const target = state.weeklyTargetDays || 4;
+            document.getElementById('weekly-program-title').textContent = `โปรแกรมฝึก ${target} วันต่อสัปดาห์ (วันละ 60 นาที)`;
+            document.getElementById('weekly-year-badge').textContent = `ปีที่ ${state.selectedYear} • เดือนที่ ${state.selectedMonth}`;
+
+            for (let d = 4; d <= 7; d++) {
+                const btn = document.getElementById(`days-btn-${d}`);
+                if (d === target) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-gold-500 text-baize-950';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-300 hover:bg-baize-800';
+                }
+            }
+
+            const container = document.getElementById('weekly-cards-container');
+            container.innerHTML = '';
+
+            for (let d = 1; d <= target; d++) {
+                const cfg = getDayConfig(d);
+                const isDone = !!state.completedDays[d];
+                const isExtra = d > 4;
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-5 border transition ${
+                    isDone
+                        ? 'bg-emerald-950/70 border-gold-500/60 shadow-lg shadow-amber-500/5'
+                        : 'bg-baize-900/85 border-emerald-800/60'
+                }`;
+
+                const tasksHtml = cfg.tasks.map(task => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-gray-200 font-body">
+                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full ${isDone ? 'bg-gold-400' : 'bg-emerald-400'} flex-shrink-0"></span>
+                        <span>${escapeHtml(task)}</span>
+                    </li>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 pb-3 border-b border-emerald-800/50">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${isExtra ? 'bg-amber-500/20 text-gold-300' : 'bg-emerald-800/80 text-emerald-200'}">
+                                    ${isExtra ? 'วันเสริม' : 'วันหลัก'}
+                                </span>
+                                ${isDone ? '<span class="text-xs font-semibold text-gold-400">✓ เสร็จสิ้นวันนี้</span>' : ''}
+                            </div>
+                            <h3 class="text-base font-bold text-white mt-1.5">${escapeHtml(cfg.title)}</h3>
+                            <p class="text-xs text-emerald-300/85 font-body mt-0.5">${escapeHtml(cfg.subtitle)}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openEditDayModal(${d})" class="px-2.5 py-1.5 rounded-xl bg-baize-950 hover:bg-baize-800 text-xs text-gray-300 border border-emerald-800/60 transition" title="แก้ไขตารางวันนี้">
+                                ✏️
+                            </button>
+                            <input type="checkbox" class="snooker-checkbox" ${isDone ? 'checked' : ''} onchange="toggleDayCompleted(${d})" title="ทำเครื่องหมายว่าซ้อมวันนี้เสร็จแล้ว">
+                        </div>
+                    </div>
+                    ${cfg.focus ? `<p class="text-xs text-gold-200/90 font-body bg-baize-950/60 border border-emerald-800/40 rounded-xl px-3 py-2 mt-3"><strong class="text-gold-400">โฟกัส:</strong> ${escapeHtml(cfg.focus)}</p>` : ''}
+                    <ul class="space-y-2 mt-3.5">
+                        ${tasksHtml}
+                    </ul>
+                `;
+                container.appendChild(card);
+            }
+
+            const historyEl = document.getElementById('week-history-list');
+            if (!state.weekHistory.length) {
+                historyEl.innerHTML = '<p class="text-gray-500 italic">ยังไม่มีประวัติการปิดสัปดาห์ กดปุ่ม "ปิดสัปดาห์ &amp; บันทึกสถิติ" เมื่อซ้อมครบตามเป้าหมาย</p>';
+            } else {
+                historyEl.innerHTML = state.weekHistory.slice(0, 8).map(item => `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-baize-950/70 border border-emerald-800/40 rounded-xl px-3.5 py-2">
+                        <span>สัปดาห์ที่ <strong class="text-gold-400">${item.weekNumber}</strong> • ปีที่ ${item.year} เดือนที่ ${item.month}</span>
+                        <span class="text-emerald-300">สำเร็จ ${item.doneDays}/${item.targetDays} วัน (${item.date})</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleMonthlyItem(year, month, idx) {
+            if (!state.monthlyChecks[year]) state.monthlyChecks[year] = {};
+            if (!state.monthlyChecks[year][month]) state.monthlyChecks[year][month] = [false, false, false, false];
+            state.monthlyChecks[year][month][idx] = !state.monthlyChecks[year][month][idx];
+            saveState();
+            renderHeaderAndProgress();
+            renderMonthlyTab();
+        }
+
+        function renderMonthlyTab() {
+            const y = Number(state.selectedYear);
+            const profile = getActiveProfile();
+            const meta = profile.years[y] || SKILL_PROFILES.beginner.years[y];
+            document.getElementById('monthly-year-tag').textContent = `แผนปฏิบัติการรายเดือน • ปีที่ ${y} (${profile.label})`;
+            document.getElementById('monthly-year-title').textContent = meta.title;
+            document.getElementById('monthly-year-desc').textContent = meta.desc;
+
+            let yearDone = 0;
+            const yearTotal = 48;
+            const grid = document.getElementById('monthly-grid-container');
+            grid.innerHTML = '';
+
+            for (let m = 1; m <= 12; m++) {
+                const monthsData = (meta.months && meta.months[m]) || SKILL_PROFILES.beginner.years[y].months[m];
+                const checks = (state.monthlyChecks[y] && state.monthlyChecks[y][m]) || [false, false, false, false];
+                const monthDoneCount = checks.filter(Boolean).length;
+                yearDone += monthDoneCount;
+
+                const isSelectedMonth = Number(state.selectedMonth) === m;
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 border transition ${
+                    isSelectedMonth
+                        ? 'bg-baize-800/90 border-gold-500/70 shadow-lg'
+                        : 'bg-baize-900/80 border-emerald-800/60'
+                }`;
+
+                const itemsHtml = monthsData.map((label, idx) => {
+                    const checked = !!checks[idx];
+                    return `
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs text-gray-200 font-body py-1">
+                            <input type="checkbox" class="snooker-checkbox mt-0.5" ${checked ? 'checked' : ''} onchange="toggleMonthlyItem(${y}, ${m}, ${idx})">
+                            <span class="${checked ? 'line-through text-gray-400' : ''}">${escapeHtml(label)}</span>
+                        </label>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-emerald-800/50">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-white">เดือนที่ ${m}</span>
+                            ${isSelectedMonth ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-400">กำลังเลือก</span>' : ''}
+                        </div>
+                        <span class="text-xs font-semibold ${monthDoneCount === 4 ? 'text-emerald-400' : 'text-gold-400'}">${monthDoneCount}/4</span>
+                    </div>
+                    <div class="space-y-1">
+                        ${itemsHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+
+            const pct = Math.round((yearDone / yearTotal) * 100);
+            document.getElementById('selected-year-monthly-progress').textContent = `${yearDone} / ${yearTotal} รายการ (${pct}%)`;
+        }
+
+        function toggleYearlyCheckpoint(year, axis, idx) {
+            if (!state.yearlyChecks[year]) state.yearlyChecks[year] = { axis1: [], axis2: [] };
+            state.yearlyChecks[year][axis][idx] = !state.yearlyChecks[year][axis][idx];
+            saveState();
+            renderHeaderAndProgress();
+            renderYearlyTab();
+        }
+
+        function renderYearlyTab() {
+            const profile = getActiveProfile();
+            document.getElementById('yearly-level-note').textContent = `ปรับตามระดับ: ${profile.label}`;
+
+            const checkpoints = getCheckpointListForProfile();
+            const container = document.getElementById('yearly-checkpoints-container');
+            container.innerHTML = '';
+
+            checkpoints.forEach(cp => {
+                const yChecks = state.yearlyChecks[cp.year] || { axis1: [], axis2: [] };
+                const totalItems = cp.axis1.length + cp.axis2.length;
+                const doneItems = (yChecks.axis1 || []).filter(Boolean).length + (yChecks.axis2 || []).filter(Boolean).length;
+                const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
+                const axis1Html = cp.axis1.map((text, idx) => {
+                    const checked = !!(yChecks.axis1 && yChecks.axis1[idx]);
+                    return `
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs sm:text-sm text-gray-200 font-body py-1">
+                            <input type="checkbox" class="snooker-checkbox mt-0.5" ${checked ? 'checked' : ''} onchange="toggleYearlyCheckpoint(${cp.year}, 'axis1', ${idx})">
+                            <span class="${checked ? 'line-through text-gray-400' : ''}">${escapeHtml(text)}</span>
+                        </label>
+                    `;
+                }).join('');
+
+                const axis2Html = cp.axis2.map((text, idx) => {
+                    const checked = !!(yChecks.axis2 && yChecks.axis2[idx]);
+                    return `
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs sm:text-sm text-gray-200 font-body py-1">
+                            <input type="checkbox" class="snooker-checkbox mt-0.5" ${checked ? 'checked' : ''} onchange="toggleYearlyCheckpoint(${cp.year}, 'axis2', ${idx})">
+                            <span class="${checked ? 'line-through text-gray-400' : ''}">${escapeHtml(text)}</span>
+                        </label>
+                    `;
+                }).join('');
+
+                const section = document.createElement('div');
+                section.className = 'bg-baize-900/85 border border-emerald-800/60 rounded-2xl p-5 space-y-4';
+                section.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-emerald-800/50">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-gold-400">${escapeHtml(cp.title)}</h3>
+                        </div>
+                        <div class="text-xs font-semibold text-emerald-300 bg-baize-950 px-3 py-1.5 rounded-xl border border-emerald-800/60">
+                            ผ่านแล้ว ${doneItems}/${totalItems} ข้อ (${pct}%)
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-baize-950/60 border border-emerald-800/40 rounded-xl p-4">
+                            <h4 class="text-xs font-bold text-emerald-400 mb-2">แกนที่ 1: ฝีมือและการลงสนามจริง</h4>
+                            <div class="space-y-1.5">${axis1Html}</div>
+                        </div>
+                        <div class="bg-baize-950/60 border border-gold-500/20 rounded-xl p-4">
+                            <h4 class="text-xs font-bold text-gold-400 mb-2">แกนที่ 2: ระบบการสอนและตัวตน</h4>
+                            <div class="space-y-1.5">${axis2Html}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(section);
+            });
+        }
+
+        function syncLogPeriodLabel() {
+            const el = document.getElementById('log-period');
+            if (el) {
+                el.value = `ปีที่ ${state.selectedYear} / เดือนที่ ${state.selectedMonth}`;
+            }
+        }
+
+        function handleLogbookSubmit(e) {
+            e.preventDefault();
+            const dateVal = document.getElementById('log-date').value;
+            const dayType = document.getElementById('log-day-type').value;
+            const breakVal = document.getElementById('log-break').value;
+            const accVal = document.getElementById('log-accuracy').value;
+            const notesVal = document.getElementById('log-notes').value.trim();
+
+            if (!dateVal || !notesVal) {
+                showToast('กรุณากรอกวันที่และบันทึกโน้ตการซ้อม', 'error');
+                return;
+            }
+
+            const entry = {
+                id: Date.now().toString(),
+                date: dateVal,
+                year: Number(state.selectedYear),
+                month: Number(state.selectedMonth),
+                dayType,
+                maxBreak: breakVal !== '' ? Number(breakVal) : null,
+                accuracy: accVal !== '' ? Number(accVal) : null,
+                notes: notesVal
+            };
+
+            state.logs.unshift(entry);
+            saveState();
+            document.getElementById('log-break').value = '';
+            document.getElementById('log-accuracy').value = '';
+            document.getElementById('log-notes').value = '';
+            renderLogbook();
+            showToast('บันทึกลงสมุดซ้อมเรียบร้อยแล้ว');
+        }
+
+        function deleteLogEntry(id) {
+            openConfirm('ลบบันทึกการซ้อม', 'ต้องการลบรายการบันทึกการซ้อมนี้ใช่หรือไม่?', () => {
+                state.logs = state.logs.filter(item => item.id !== id);
+                saveState();
+                renderLogbook();
+                showToast('ลบบันทึกเรียบร้อยแล้ว');
+            });
+        }
+
+        function renderPerformanceChart() {
+            const canvas = document.getElementById('performance-chart');
+            const summaryEl = document.getElementById('chart-summary-text');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            const orderedLogs = [...(state.logs || [])].reverse();
+            const labels = orderedLogs.map((item, idx) => item.date ? `${item.date} (#${idx + 1})` : `ครั้งที่ ${idx + 1}`);
+            const breakSeries = orderedLogs.map(item => (typeof item.maxBreak === 'number' && !Number.isNaN(item.maxBreak)) ? item.maxBreak : null);
+            const accSeries = orderedLogs.map(item => (typeof item.accuracy === 'number' && !Number.isNaN(item.accuracy)) ? item.accuracy : null);
+
+            if (!orderedLogs.length) {
+                summaryEl.textContent = 'บันทึกข้อมูลอย่างน้อย 1 รายการเพื่อดูแนวโน้มเบรกสูงสุดและความแม่นยำ';
+            } else {
+                const validBreaks = breakSeries.filter(v => v !== null);
+                const validAccs = accSeries.filter(v => v !== null);
+                const latestBreak = validBreaks.length ? validBreaks[validBreaks.length - 1] : 0;
+                const latestAcc = validAccs.length ? validAccs[validAccs.length - 1] : 0;
+                summaryEl.textContent = `แสดง ${orderedLogs.length} เซสชันล่าสุด • ล่าสุด เบรก ${latestBreak} แต้ม | ความแม่นยำ ${latestAcc}%`;
+            }
+
+            if (performanceChartInstance) {
+                performanceChartInstance.destroy();
+            }
+
+            performanceChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'เบรกสูงสุด (แต้ม)',
+                            data: breakSeries,
+                            borderColor: '#facc15',
+                            backgroundColor: 'rgba(250, 204, 21, 0.16)',
+                            tension: 0.3,
+                            spanGaps: true,
+                            yAxisID: 'yBreak',
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'ความแม่นยำ (%)',
+                            data: accSeries,
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52, 211, 153, 0.14)',
+                            tension: 0.3,
+                            spanGaps: true,
+                            yAxisID: 'yAcc',
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e5e7eb',
+                                font: { family: 'Prompt, sans-serif', size: 11 }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#9ca3af',
+                                font: { family: 'Sarabun, sans-serif', size: 11 }
+                            },
+                            grid: {
+                                color: 'rgba(16, 185, 129, 0.1)'
+                            }
+                        },
+                        yBreak: {
+                            type: 'linear',
+                            position: 'left',
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#facc15',
+                                font: { family: 'Prompt, sans-serif', size: 11 }
+                            },
+                            grid: {
+                                color: 'rgba(16, 185, 129, 0.12)'
+                            }
+                        },
+                        yAcc: {
+                            type: 'linear',
+                            position: 'right',
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: '#34d399',
+                                callback: (v) => `${v}%`,
+                                font: { family: 'Prompt, sans-serif', size: 11 }
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderLogbook() {
+            syncLogPeriodLabel();
+            const logs = state.logs || [];
+            document.getElementById('stat-total-logs').textContent = `${logs.length} ครั้ง`;
+
+            const breaks = logs.map(l => l.maxBreak).filter(v => typeof v === 'number' && !Number.isNaN(v));
+            const maxBreak = breaks.length ? Math.max(...breaks) : 0;
+            document.getElementById('stat-max-break').textContent = `${maxBreak} แต้ม`;
+
+            const accs = logs.map(l => l.accuracy).filter(v => typeof v === 'number' && !Number.isNaN(v));
+            const avgAcc = accs.length ? Math.round(accs.reduce((a, b) => a + b, 0) / accs.length) : 0;
+            document.getElementById('stat-avg-acc').textContent = `${avgAcc}%`;
+
+            renderPerformanceChart();
+
+            const search = (document.getElementById('log-search').value || '').trim().toLowerCase();
+            const filterYear = document.getElementById('log-filter-year').value;
+
+            const filtered = logs.filter(item => {
+                const matchYear = filterYear === 'all' || String(item.year) === filterYear;
+                const hay = `${item.notes || ''} ${item.dayType || ''} ${item.date || ''}`.toLowerCase();
+                const matchSearch = !search || hay.includes(search);
+                return matchYear && matchSearch;
+            });
+
+            const container = document.getElementById('logbook-entries-container');
+            if (!filtered.length) {
+                container.innerHTML = `
+                    <div class="bg-baize-900/60 border border-emerald-800/50 rounded-2xl p-8 text-center text-xs sm:text-sm text-gray-400 font-body">
+                        ยังไม่มีบันทึกการซ้อมที่ตรงกับเงื่อนไข เริ่มบันทึกเซสชันแรกของคุณทางซ้ายมือได้เลยครับ
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => `
+                <div class="bg-baize-900/85 border border-emerald-800/60 rounded-2xl p-4 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-900 text-emerald-200 font-semibold">ปีที่ ${item.year} • เดือนที่ ${item.month}</span>
+                            <span class="text-gray-400">${escapeHtml(item.date)}</span>
+                            <span class="text-gold-400 font-medium">${escapeHtml(item.dayType)}</span>
+                        </div>
+                        <button type="button" onclick="deleteLogEntry('${item.id}')" class="text-xs text-gray-400 hover:text-red-300 transition">ลบ</button>
+                    </div>
+                    <p class="text-sm text-gray-100 font-body whitespace-pre-line">${escapeHtml(item.notes)}</p>
+                    <div class="flex flex-wrap gap-3 pt-1 text-xs text-emerald-300">
+                        ${item.maxBreak !== null && item.maxBreak !== undefined ? `<span>เบรกสูงสุด: <strong class="text-gold-400">${item.maxBreak} แต้ม</strong></span>` : ''}
+                        ${item.accuracy !== null && item.accuracy !== undefined ? `<span>ความแม่นยำ: <strong class="text-emerald-400">${item.accuracy}%</strong></span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `snooker-coach-5yr-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์สำรองข้อมูลเรียบร้อยแล้ว');
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const imported = JSON.parse(reader.result);
+                    const base = getDefaultState();
+                    state = {
+                        ...base,
+                        ...imported,
+                        skillLevel: SKILL_PROFILES[imported.skillLevel] ? imported.skillLevel : 'beginner',
+                        completedDays: { ...base.completedDays, ...(imported.completedDays || {}) },
+                        customWeeklyDays: imported.customWeeklyDays || {},
+                        monthlyChecks: { ...base.monthlyChecks, ...(imported.monthlyChecks || {}) },
+                        yearlyChecks: { ...base.yearlyChecks, ...(imported.yearlyChecks || {}) }
+                    };
+                    saveState();
+                    populateMonthSelect();
+                    renderAll();
+                    showToast('นำเข้าข้อมูลเรียบร้อยแล้ว');
+                } catch (err) {
+                    showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function saveGeminiKey() {
+            const key = document.getElementById('gemini-api-key').value.trim();
+            state.geminiApiKey = key;
+            saveState();
+            renderGeminiPanel();
+            showToast(key ? 'บันทึก Gemini API Key แล้ว' : 'ล้าง Gemini API Key แล้ว');
+        }
+
+        function useQuickPrompt(promptText) {
+            document.getElementById('gemini-prompt-input').value = promptText;
+            document.getElementById('gemini-prompt-input').focus();
+        }
+
+        function clearGeminiChat() {
+            state.geminiChat = [];
+            saveState();
+            renderGeminiPanel();
+        }
+
+        function renderGeminiPanel() {
+            const keyInput = document.getElementById('gemini-api-key');
+            const statusBadge = document.getElementById('gemini-key-status');
+            if (keyInput && state.geminiApiKey && !keyInput.value) {
+                keyInput.value = state.geminiApiKey;
+            }
+            if (state.geminiApiKey) {
+                statusBadge.textContent = 'พร้อมใช้งาน';
+                statusBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600/50';
+            } else {
+                statusBadge.textContent = 'ยังไม่ใส่ Key';
+                statusBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700/50';
+            }
+
+            const profile = getActiveProfile();
+            document.getElementById('gemini-context-info').textContent = `ระดับ ${profile.label} • ปีที่ ${state.selectedYear} • เดือนที่ ${state.selectedMonth}`;
+
+            const chatBox = document.getElementById('gemini-chat-messages');
+            if (!state.geminiChat.length) {
+                chatBox.innerHTML = `
+                    <div class="bg-baize-950/80 border border-emerald-800/50 rounded-2xl p-3.5 text-gray-200">
+                        สวัสดีครับ! ถามเรื่องกลไกการแทง การคุมลูกขาว การวางแผนเบรก หรือแนวทางการสอนผู้เรียนได้เลยครับ ผมจะปรับคำแนะนำให้เหมาะกับระดับฝีมือ ปี และเดือนที่คุณเลือกอยู่
+                    </div>
+                `;
+                return;
+            }
+
+            chatBox.innerHTML = state.geminiChat.map(msg => {
+                const isUser = msg.role === 'user';
+                return `
+                    <div class="rounded-2xl p-3.5 ${
+                        isUser
+                            ? 'bg-gold-500/15 border border-gold-500/40 text-gold-100 ml-6'
+                            : 'bg-baize-950/85 border border-emerald-800/50 text-gray-200 mr-6 whitespace-pre-line'
+                    }">
+                        <div class="text-[11px] font-semibold mb-1 ${isUser ? 'text-gold-400' : 'text-emerald-400'}">${isUser ? 'คุณ' : 'Gemini Snooker Coach'}</div>
+                        <div>${escapeHtml(msg.text)}</div>
+                    </div>
+                `;
+            }).join('');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function handleGeminiSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('gemini-prompt-input');
+            const prompt = input.value.trim();
+            if (!prompt) return;
+
+            const apiKey = (document.getElementById('gemini-api-key').value || state.geminiApiKey || '').trim();
+            if (!apiKey) {
+                showToast('กรุณาใส่ Gemini API Key ก่อนใช้งาน', 'error');
+                return;
+            }
+
+            state.geminiApiKey = apiKey;
+            state.geminiChat.push({ role: 'user', text: prompt });
+            input.value = '';
+            saveState();
+            renderGeminiPanel();
+
+            const sendBtn = document.getElementById('gemini-send-btn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'กำลังคิด...';
+
+            try {
+                const profile = getActiveProfile();
+                const yearMeta = profile.years[state.selectedYear] || {};
+                const systemInstruction = `คุณคือโค้ชสนุกเกอร์และผู้ออกแบบหลักสูตรการฝึกซ้อม ตอบเป็นภาษาไทยที่กระชับ ชัดเจน และนำไปปฏิบัติได้จริง ผู้ใช้กำลังเดินตามแผน 5 ปีสู่การเป็นโค้ชสนุกเกอร์ ระดับฝีมือเริ่มต้น: ${profile.label} ปัจจุบันอยู่ที่ ปีที่ ${state.selectedYear} เดือนที่ ${state.selectedMonth} (${yearMeta.title || ''}) ซ้อมมาตรฐาน ${state.weeklyTargetDays} วัน/สัปดาห์`;
+
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            system_instruction: { parts: [{ text: systemInstruction }] },
+                            contents: [{ parts: [{ text: prompt }] }]
+                        })
+                    }
+                );
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error?.message || 'เรียกใช้งาน Gemini API ไม่สำเร็จ');
+                }
+
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่ได้รับข้อความตอบกลับจากระบบ';
+                state.geminiChat.push({ role: 'model', text: reply });
+                saveState();
+                renderGeminiPanel();
+            } catch (err) {
+                showToast(`เกิดข้อผิดพลาด: ${err.message}`, 'error');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'ส่งคำถาม';
+            }
+        }
+
+        function renderHeaderAndProgress() {
+            const profile = getActiveProfile();
+            document.getElementById('skill-level-select').value = state.skillLevel;
+            document.getElementById('skill-level-badge').textContent = `ระดับ: ${profile.label}`;
+            document.getElementById('year-select').value = state.selectedYear;
+            document.getElementById('month-select').value = state.selectedMonth;
+
+            const target = state.weeklyTargetDays || 4;
+            let doneDays = 0;
+            for (let d = 1; d <= target; d++) {
+                if (state.completedDays[d]) doneDays++;
+            }
+            document.getElementById('weekly-day-counter').textContent = `${doneDays}/${target} วัน`;
+            document.getElementById('completed-weeks-count').textContent = state.completedWeeksCount || 0;
+
+            let monthlyDone = 0;
+            const monthlyTotal = 5 * 12 * 4;
+            for (let y = 1; y <= 5; y++) {
+                for (let m = 1; m <= 12; m++) {
+                    const arr = (state.monthlyChecks[y] && state.monthlyChecks[y][m]) || [];
+                    monthlyDone += arr.filter(Boolean).length;
+                }
+            }
+
+            let yearlyDone = 0;
+            let yearlyTotal = 0;
+            const checkpoints = getCheckpointListForProfile();
+            checkpoints.forEach(cp => {
+                yearlyTotal += cp.axis1.length + cp.axis2.length;
+                const yc = state.yearlyChecks[cp.year] || {};
+                yearlyDone += (yc.axis1 || []).filter(Boolean).length + (yc.axis2 || []).filter(Boolean).length;
+            });
+
+            const combinedTotal = monthlyTotal + yearlyTotal;
+            const combinedDone = monthlyDone + yearlyDone;
+            const pct = combinedTotal > 0 ? Math.round((combinedDone / combinedTotal) * 100) : 0;
+
+            document.getElementById('overall-progress-text').textContent = `${pct}% (${combinedDone}/${combinedTotal})`;
+            document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderAll() {
+            renderHeaderAndProgress();
+            renderWeeklyTab();
+            renderMonthlyTab();
+            renderYearlyTab();
+            renderLogbook();
+            renderGeminiPanel();
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateMonthSelect();
+
+            const dateInput = document.getElementById('log-date');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+
+            document.getElementById('skill-level-select').addEventListener('change', (e) => {
+                state.skillLevel = e.target.value;
+                saveState();
+                renderAll();
+                showToast(`ปรับแผนให้ตรงกับระดับ: ${getActiveProfile().label}`);
+            });
+
+            document.getElementById('year-select').addEventListener('change', (e) => {
+                state.selectedYear = Number(e.target.value);
+                saveState();
+                renderAll();
+            });
+
+            document.getElementById('month-select').addEventListener('change', (e) => {
+                state.selectedMonth = Number(e.target.value);
+                saveState();
+                renderAll();
+            });
+
+            document.getElementById('logbook-form').addEventListener('submit', handleLogbookSubmit);
+            document.getElementById('gemini-chat-form').addEventListener('submit', handleGeminiSubmit);
+
+            renderAll();
+        });
+    </script>
+</body>
+</html>
